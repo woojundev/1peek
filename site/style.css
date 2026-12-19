@@ -5,7 +5,7 @@
 /* Hallmark · waive 78 · plate titles render at 26px under the captures they caption · option A is the quiet page; the captures carry each section and the titles stay captions */
 /* Hallmark · waive 59 · the 32px seam is the hero head to its own window directly below · every other seam on the page is 136px or more */
 /* Hallmark · waive 79 · the real window starts under the platform line and fills the rest of the first screen · in option A the window is the hero picture, set as its own section so the hero head stays one screen */
-/* Hallmark · waive 77 · .close is the icon and the download, the page's one closing band · the job is a download and the page ends on it */
+/* Hallmark · waive 77 · .close is the download alone, the page's one closing band · the job is a download and the page ends on it */
 /* Hallmark · dismissed 25 · .plate p is a one-sentence caption under a capture, 36ch is inside the caption range */
 /* Hallmark · waive 1 · display is -apple-system, the project DESIGN.md §4 bans font files and external fonts · the page speaks in the same SF Pro and Apple SD Gothic Neo as the 1Peek window it shows */
 
@@ -75,7 +75,7 @@ picture { display: block; }
 .nav ul a:hover { color: var(--color-ink); }
 
 /* hero */
-.hero { text-align: center; padding-block: var(--space-xl) 0; display: grid; justify-items: center; }
+.hero { text-align: center; padding-block: var(--space-xl) 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .hero .mark { width: 84px; height: 84px; margin-bottom: var(--space-m); }
 .hero h1 { font-size: var(--text-display); line-height: 1.12; font-weight: 700; max-width: 20ch; }
 .lede { margin-top: var(--space-s); font-size: var(--text-lg); color: var(--color-ink-2); max-width: 40ch; }
@@ -85,7 +85,7 @@ picture { display: block; }
 .btn:active { background: var(--color-btn-press); transform: scale(.98); }
 .btn svg { width: 18px; height: 18px; }
 .brew { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 52px; padding-inline: var(--space-s) var(--space-3xs); border-radius: var(--radius-m); background: var(--color-raised); max-width: 100%; }
-.brew code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-ink); white-space: nowrap; overflow-x: auto; }
+.brew code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-ink); white-space: nowrap; overflow-x: auto; min-width: 0; scrollbar-width: none; }
 .copy { min-height: 44px; padding-inline: var(--space-xs); border: 0; border-radius: var(--radius-s); background: transparent; color: var(--color-ink-2); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
 .copy:hover { background: var(--color-btn-2-hover); color: var(--color-ink); }
 .copy:active { transform: scale(.98); }
@@ -114,33 +114,30 @@ html { scrollbar-color: var(--color-ink-3) var(--color-paper); }
 .more dt { font-weight: 700; }
 .more dd { margin: 0; color: var(--color-ink-2); }
 
-/* safety */
-.safe { margin-top: var(--space-5xl); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-m); align-items: start; }
-.safe h2 { font-size: var(--text-section); line-height: 1.15; font-weight: 700; max-width: 10ch; }
-.safe ul { list-style: none; margin: 0; padding: 0; }
-.safe li { font-size: var(--text-lg); padding-block: var(--space-m); border-top: 1px solid var(--color-line); }
-.safe li:last-child { border-bottom: 1px solid var(--color-line); }
+/* safety, faq: same quiet label + text rhythm as .more */
+.safe, .faq { margin-top: var(--space-3xl); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xs) var(--space-m); align-items: start; border-top: 1px solid var(--color-line); padding-top: var(--space-m); }
+.safe h2, .faq h2 { font-size: var(--text-md); line-height: 1.6; font-weight: 700; }
+.safe ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3xs); color: var(--color-ink-2); }
 
-/* faq */
-.faq { margin-top: var(--space-5xl); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-m); }
-.faq h2 { font-size: var(--text-section); line-height: 1.15; font-weight: 700; }
-.faq details { border-top: 1px solid var(--color-line); }
-.faq details:last-child { border-bottom: 1px solid var(--color-line); }
-.faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: var(--space-s); min-height: 64px; font-weight: 700; font-size: var(--text-md); border-radius: var(--radius-s); }
+.faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: var(--space-s); padding-block: var(--space-xs); font-size: var(--text-md); cursor: pointer; border-radius: var(--radius-s); }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: ""; width: 10px; height: 10px; border-right: 1.6px solid var(--color-ink-3); border-bottom: 1.6px solid var(--color-ink-3); transform: rotate(45deg) translateY(-3px); flex: none; transition: transform var(--dur-micro) var(--ease-out); }
+.faq summary::after { content: ""; width: 8px; height: 8px; border-right: 1.5px solid var(--color-ink-3); border-bottom: 1.5px solid var(--color-ink-3); transform: rotate(45deg) translateY(-3px); flex: none; transition: transform var(--dur-micro) var(--ease-out); }
 .faq details[open] summary::after { transform: rotate(-135deg) translateY(-3px); }
 .faq summary:hover { color: var(--color-ink-2); }
-.faq details p { padding-bottom: var(--space-m); color: var(--color-ink-2); max-width: 52ch; }
+.faq details + details { border-top: 1px solid var(--color-line); }
+.faq details:first-child summary { padding-top: 0; }
+.faq details p { padding-bottom: var(--space-s); color: var(--color-ink-2); font-size: var(--text-s); max-width: 52ch; }
+
+/* hairline spans the content width like .more, not the gutters */
+.safe, .faq, .close { width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--container) - 2 * var(--gutter)); padding-inline: 0; }
 
 /* close */
-.close { margin-top: var(--space-5xl); padding-block: var(--space-3xl); display: grid; justify-items: center; gap: var(--space-m); border-top: 1px solid var(--color-line); }
-.close img { width: 72px; height: 72px; }
+.close { margin-top: var(--space-3xl); padding-block: var(--space-2xl); border-top: 1px solid var(--color-line); }
 .close .actions { margin-top: 0; }
 
 /* footer */
 .foot { padding-block: var(--space-l) var(--space-xl); font-size: var(--text-xs); color: var(--color-ink-3); display: grid; gap: var(--space-2xs); }
-.foot .row { display: flex; flex-wrap: wrap; gap: var(--space-m); align-items: center; color: var(--color-ink-2); }
+.foot .row { display: flex; flex-wrap: wrap; gap: var(--space-s); align-items: center; color: var(--color-ink-2); }
 .foot .row a { text-decoration: none; border-radius: 4px; }
 .foot .row a:hover { color: var(--color-ink); text-decoration: underline; }
 .foot .row .brand { font-size: var(--text-s); color: var(--color-ink); margin-right: auto; }
@@ -149,10 +146,10 @@ html { scrollbar-color: var(--color-ink-3) var(--color-paper); }
 @media (max-width: 60rem) {
   :root { --gutter: 24px; --text-display: 44px; --text-section: 34px; }
   .plates, .plates.second, .safe, .faq { grid-template-columns: minmax(0, 1fr); }
+  .faq { gap: var(--space-xs); }
   .plates { gap: var(--space-2xl); }
   .plate figure { height: 360px; padding: var(--space-m); }
   .more { grid-template-columns: minmax(0, 1fr); }
-  .safe, .faq, .close { margin-top: var(--space-4xl); }
 }
 @media (max-width: 40rem) {
   :root { --gutter: 16px; --text-display: 36px; --text-section: 30px; --text-lg: 18px; }
@@ -162,7 +159,7 @@ html { scrollbar-color: var(--color-ink-3) var(--color-paper); }
   .actions { flex-direction: column; align-items: stretch; width: 100%; }
   .btn { justify-content: center; }
   .brew { justify-content: space-between; }
-  .brew code { font-size: 12px; }
+  .brew code { font-size: 12px; padding-right: var(--space-m); mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-m)), transparent); }
   .window { margin: 0; }
   .window img { border-radius: var(--radius-m); }
   .plate figure { height: 300px; }
