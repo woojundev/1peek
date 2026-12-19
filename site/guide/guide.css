@@ -25,11 +25,11 @@
 
 /* product card */
 .card { grid-column: 3; grid-row: 1 / span 2; align-self: stretch; }
-.card-in { position: sticky; top: var(--space-l); display: grid; justify-items: start; gap: var(--space-xs); padding: var(--space-m); border-radius: var(--radius-l); background: var(--color-raised); color: var(--color-ink); }
+.card-in { position: sticky; top: var(--space-l); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-xs); padding: var(--space-m); border-radius: var(--radius-l); background: var(--color-raised); color: var(--color-ink); }
 .card img { width: 48px; height: 48px; }
 .card .name { margin-top: var(--space-3xs); font-weight: 700; }
 .card .lede { margin-top: calc(-1 * var(--space-2xs)); font-size: var(--text-s); }
-.card .btn { justify-self: stretch; justify-content: center; margin-top: var(--space-2xs); font-size: var(--text-s); min-height: 44px; }
+.card .btn { justify-self: stretch; justify-content: center; margin-top: var(--space-2xs); font-size: var(--text-s); min-height: 44px; min-width: 0; padding-inline: var(--space-s); }
 .card .platform { margin-top: 0; flex-direction: column; gap: 2px; }
 
 /* prose */
