@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카카오톡 1 안 사라지게 몰래 읽기, 삭제된 메시지 보기 (Mac)</title>
+<meta name="description" content="카카오톡 1이 사라지지 않게 읽는 일반적인 방법과 한계, 삭제된 메시지를 보기 어려운 이유, 그리고 Mac에서 1Peek으로 메시지와 삭제된 원문을 확인하는 방법을 정리합니다.">
+<link rel="canonical" href="https://1peek.jundev.me/guide/read-without-1/">
+<link rel="author" href="https://woojun.dev">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1F2025" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="1Peek">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://1peek.jundev.me/guide/read-without-1/">
+<meta property="og:title" content="카카오톡 1 안 사라지게 몰래 읽기, 삭제된 메시지 보기 (Mac)">
+<meta property="og:description" content="카카오톡 1이 사라지지 않게 읽는 일반적인 방법과 한계, 삭제된 메시지를 보기 어려운 이유, 그리고 Mac에서 1Peek으로 메시지와 삭제된 원문을 확인하는 방법을 정리합니다.">
+<meta property="og:image" content="https://1peek.jundev.me/guide/read-without-1/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="1Peek 아이콘, '카카오톡 1 안 사라지게 몰래 읽기' 제목과 앱 화면">
+<meta property="article:published_time" content="2026-12-19">
+<meta property="article:modified_time" content="2026-12-19">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="카카오톡 1 안 사라지게 몰래 읽기, 삭제된 메시지 보기 (Mac)">
+<meta name="twitter:description" content="카카오톡 1이 사라지지 않게 읽는 일반적인 방법과 한계, 삭제된 메시지를 보기 어려운 이유, 그리고 Mac에서 1Peek으로 메시지와 삭제된 원문을 확인하는 방법을 정리합니다.">
+<meta name="twitter:image" content="https://1peek.jundev.me/guide/read-without-1/og.png">
+<meta name="twitter:image:alt" content="1Peek 아이콘, '카카오톡 1 안 사라지게 몰래 읽기' 제목과 앱 화면">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/guide/guide.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://1peek.jundev.me/guide/read-without-1/#article",
+   "headline": "카카오톡 1 안 사라지게 몰래 읽기, 삭제된 메시지 보기 (Mac)",
+   "description": "카카오톡 1이 사라지지 않게 읽는 일반적인 방법과 한계, 삭제된 메시지를 보기 어려운 이유, 그리고 Mac에서 1Peek으로 메시지와 삭제된 원문을 확인하는 방법을 정리합니다.",
+   "datePublished": "2026-12-19",
+   "dateModified": "2026-12-19",
+   "inLanguage": "ko",
+   "image": {
+    "@type": "ImageObject",
+    "url": "https://1peek.jundev.me/guide/read-without-1/og.png",
+    "width": 1200,
+    "height": 630
+   },
+   "author": {
+    "@type": "Person",
+    "@id": "https://woojun.dev/#person",
+    "name": "장우준",
+    "url": "https://woojun.dev",
+    "sameAs": [
+     "https://github.com/woojundev"
+    ]
+   },
+   "publisher": {
+    "@id": "https://woojun.dev/#person"
+   },
+   "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://1peek.jundev.me/guide/read-without-1/"
+   },
+   "isPartOf": {
+    "@id": "https://1peek.jundev.me/#website"
+   },
+   "about": {
+    "@id": "https://1peek.jundev.me/#app"
+   },
+   "keywords": [
+    "카카오톡",
+    "1Peek",
+    "macOS",
+    "오픈소스"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "1Peek",
+     "item": "https://1peek.jundev.me/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "가이드",
+     "item": "https://1peek.jundev.me/guide/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "카카오톡 1 안 사라지게 몰래 읽기, 삭제된 메시지 보기 (Mac)",
+     "item": "https://1peek.jundev.me/guide/read-without-1/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<header class="container nav">
+  <a class="brand" href="/" aria-label="1Peek 처음으로"><img src="/assets/icon.webp" width="30" height="30" alt="">1Peek</a>
+  <ul>
+    <li><a href="/guide/">가이드</a></li>
+    <li><a href="/#faq">자주 묻는 질문</a></li>
+    <li><a href="https://github.com/woojundev/1peek">GitHub</a></li>
+  </ul>
+</header>
+
+<main class="container layout">
+<div class="mast">
+  <a class="crumb" href="/guide/">가이드</a>
+  <h1>카카오톡 1 안 사라지게 몰래 읽기, 삭제된 메시지 보기 (Mac)</h1>
+  <time datetime="2026-12-19">2026년 12월 19일</time>
+</div>
+<nav class="toc" aria-label="목차">
+  <details open>
+    <summary>목차</summary>
+    <ol><li><a href="#meaning">1의 의미</a></li><li><a href="#methods">많이 쓰이는 방법과 한계</a></li><li><a href="#deleted">삭제된 메시지를 보기 어려운 이유</a></li><li><a href="#peek">Mac에서 읽는 방법: 1Peek</a></li><li><a href="#closing">마치며</a></li></ol>
+  </details>
+</nav>
+<article class="read prose">
+<p>카카오톡 메시지가 도착했을 때, 상대방에게 읽었다는 표시를 남기지 않고 내용만 먼저 확인하고 싶을 때가 있습니다. 답장을 고민할 시간이 필요하거나, 바쁜 단체 채팅방의 흐름만 슬쩍 살펴보고 싶은 경우입니다. 흔히 '카톡'이라고 줄여 부르는 카카오톡에서는 채팅방을 여는 순간 메시지 옆의 작은 1이 사라지기 때문에, 상대방이 읽음 여부를 바로 알 수 있습니다.</p>
+<p>그래서 "카카오톡 몰래 읽기"나 "1 안 사라지게 읽는 법" 같은 검색이 꾸준히 이어집니다. 이 글에서는 많이 쓰이는 방법들과 그 한계, 삭제된 메시지를 보기 어려운 이유, 그리고 이 두 가지를 함께 해결하기 위해 직접 만든 Mac 앱인 1Peek을 소개합니다.</p>
+<h2 id="meaning">1의 의미</h2>
+<p>메시지 옆에 붙는 숫자는 채팅방에서 아직 그 메시지를 읽지 않은 사람의 수입니다. 1:1 채팅방에서는 상대방이 방을 열기 전까지 1로 남아 있다가, 방을 열면 사라집니다. 단체 채팅방에서는 참여자들이 읽을 때마다 숫자가 하나씩 줄어듭니다.</p>
+<p>이 숫자는 휴대폰, PC, Mac 중 어느 기기에서든 채팅방을 열면 바뀝니다. 따라서 1이 사라지지 않게 읽는 방법은 결국 모두 같은 원리로 귀결됩니다. 채팅방을 열지 않고 내용을 확인하는 것입니다.</p>
+<h2 id="methods">많이 쓰이는 방법과 한계</h2>
+<h3>1. 알림 미리보기</h3>
+<p>가장 간단한 방법입니다. 메시지 미리보기를 켜 두면 알림에 보낸 사람과 메시지 일부가 표시됩니다. 휴대폰에서는 알림을 길게 누르거나 알림 센터를 열어 조금 더 긴 내용을 볼 수 있는 경우도 많습니다.</p>
+<p>하지만 긴 메시지는 중간에 잘리고, 사진, 파일, 이모티콘은 짧은 안내 문구로만 표시됩니다. 채팅방 알림을 꺼 두었거나 미리보기를 비활성화했다면 아예 보이지 않습니다. 실수로 알림을 누르면 채팅방이 열리면서 1이 바로 사라집니다.</p>
+<h3>2. 채팅 목록 미리보기와 길게 누르기</h3>
+<p>채팅 목록에서는 각 방의 마지막 메시지를 확인할 수 있습니다. 휴대폰 기종이나 앱 버전에 따라 채팅방을 길게 누르면 방에 들어가지 않고도 최근 메시지를 미리 볼 수 있는 경우가 있습니다.</p>
+<p>하지만 마지막 한 줄이나 화면에 들어오는 몇 개의 메시지만 볼 수 있고, 이전 대화 내용을 거슬러 올라가기는 어렵습니다. 터치 타이밍이 조금만 어긋나도 채팅방이 열릴 수 있습니다.</p>
+<h3>3. 비행기 모드</h3>
+<p>오래전부터 알려진 방법입니다. 비행기 모드를 켠 상태에서 채팅방을 열어 내용을 읽고, 앱을 완전히 종료한 뒤 네트워크를 다시 켜는 방식입니다. 오프라인 상태에서는 읽음 여부가 서버로 전송되지 않는다는 점을 이용합니다.</p>
+<p>하지만 네트워크가 다시 연결되는 순간 읽음 처리가 전송될 수 있어 앱 버전과 시점에 따라 결과가 달라지며, 확실한 방법이라고 보기는 어렵습니다. 오프라인 전에 도착하지 않은 메시지는 볼 수 없고, 매번 이 과정을 반복하기도 번거롭습니다.</p>
+<h3>4. 위젯과 알림 기록 앱</h3>
+<p>안드로이드에서는 홈 화면 위젯이나 알림을 기록해 주는 앱을 통해 메시지를 읽는 경우도 있습니다. 이 방법들도 결국 알림에 의존하기 때문에 알림 미리보기의 한계를 그대로 가집니다. 특히 알림 기록 앱은 기기의 모든 알림 내용에 접근할 수 있으므로 설치 전에 신중하게 판단할 필요가 있습니다.</p>
+<p>정리하면, 휴대폰에서 쓰는 방법들은 대부분 알림이나 짧은 미리보기에 의존합니다. 짧은 메시지 한두 개를 확인하는 데는 충분하지만, 대화가 빠르게 오가는 단체 채팅방처럼 전체 흐름을 파악하기에는 한계가 있습니다.</p>
+<h2 id="deleted">삭제된 메시지를 보기 어려운 이유</h2>
+<p>카카오톡에서는 메시지를 보낸 뒤 일정 시간 안에 상대방 화면에서도 삭제할 수 있습니다. 삭제가 이루어지면 원래 메시지는 삭제 안내 문구로 바뀌고, 앱 안에서는 원문을 더 이상 보여주지 않습니다. 앱 자체에 이를 되돌리는 기능도 없습니다.</p>
+<p>남아 있는 것은 앱 바깥의 흔적뿐입니다. 삭제되기 전에 알림으로 내용을 봤다면 기억할 수 있고, 일부 안드로이드 기기에서는 시스템의 알림 기록에 텍스트가 남아 있을 수도 있습니다. 하지만 이 역시 알림이 켜져 있고 미리보기가 표시된 경우에만 해당하므로 늘 기대하기는 어렵습니다.</p>
+<h2 id="peek">Mac에서 읽는 방법: 1Peek</h2>
+<p>저 역시 Mac에서 카카오톡을 자주 쓰면서 이 두 가지 불편을 한 번에 해결하고 싶었습니다. Mac용 카카오톡은 받은 메시지를 Mac 안에 저장합니다. 카카오톡에서 채팅방을 직접 여는 대신, 저장된 데이터의 복사본만 읽어 온다면 서버에 읽음 표시가 전달될 일이 없습니다. 1Peek은 이 아이디어에서 출발했습니다.</p>
+<figure class="shot">
+  <picture>
+    <source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="/assets/mchat-dark.webp 2x">
+    <source media="(max-width: 40rem)" srcset="/assets/mchat-light.webp 2x">
+    <source media="(prefers-color-scheme: dark)" srcset="/assets/window-dark.webp 2x">
+    <img src="/assets/window-light.webp" srcset="/assets/window-light.webp 2x" width="2584" height="1744" alt="안 읽은 사람 수와 삭제된 메시지의 원문이 표시된 1Peek 단체 채팅방 화면">
+  </picture>
+  <figcaption>1Peek은 메시지 옆에 안 읽은 사람 수를 표시하며, 삭제된 메시지의 원문도 그대로 남겨 둡니다.</figcaption>
+</figure>
+<h3>주요 기능</h3>
+<ul><li><strong>1 유지</strong>: 1Peek에서 메시지를 읽어도 카카오톡의 1은 사라지지 않습니다.</li><li><strong>삭제된 메시지 확인</strong>: 삭제된 메시지의 원문이 그대로 남으며, '삭제된 메시지' 탭에 따로 모아 볼 수 있습니다.</li><li><strong>안 읽은 사람 수 표시</strong>: 카카오톡과 마찬가지로 각 메시지를 읽지 않은 사람 수를 보여줍니다.</li><li><strong>알림 설정</strong>: 조용히 보낸 메시지와 삭제된 메시지에 대해 알림을 받을지 선택할 수 있습니다.</li><li><strong>통합 검색</strong>: 모든 채팅방의 메시지를 한 번에 검색할 수 있습니다.</li><li><strong>사진 보기</strong>: 사진을 크게 보고, 저장하거나 복사할 수 있습니다.</li><li><strong>Touch ID 잠금</strong>: 앱을 열거나 자리를 비울 때 1Peek을 잠글 수 있습니다.</li></ul>
+<h3>동작 방식</h3>
+<p>원리는 단순합니다.</p>
+<ol><li>Mac용 카카오톡이 받은 메시지는 Mac에 저장됩니다.</li><li>1Peek은 이 데이터의 복사본을 만들어 복사본만 읽습니다. 카카오톡의 원본 파일은 열거나 수정하지 않습니다.</li><li>카카오톡 서버에는 전혀 접속하지 않으므로, 메시지를 읽었다는 정보가 서버로 전달될 수 없습니다.</li></ol>
+<p>따라서 1은 이전과 마찬가지로 카카오톡에서 직접 채팅방을 열었을 때만 사라집니다.</p>
+<h3>안전한가요?</h3>
+<p>대화 내용을 다루는 앱인 만큼 신뢰할 수 있는지가 가장 중요합니다. 1Peek은 다음 원칙을 기준으로 만들었습니다.</p>
+<ul><li><strong>읽기 전용</strong>: 복사본만 읽으며, 카카오톡 데이터에는 아무것도 기록하지 않습니다.</li><li><strong>서버 미접속</strong>: 카카오톡 서버와 통신하지 않으며, 대화 내용은 외부로 전송되지 않습니다. 네트워크는 사진과 프로필 이미지를 불러오거나 GitHub에서 업데이트를 확인할 때만 사용합니다.</li><li><strong>최소 권한</strong>: 전체 디스크 접근 권한이 필요하지 않습니다. 사용자가 직접 선택한 Data 폴더에만 접근합니다.</li><li><strong>오픈소스</strong>: 코드는 AGPL-3.0 라이선스로 GitHub에 공개되어 있어 누구나 동작 방식을 확인할 수 있습니다.</li></ul>
+<p>한 가지 덧붙이자면, 상대방이 메시지를 삭제한 데는 그만한 이유가 있을 것입니다. 삭제된 메시지 기능은 이 점을 염두에 두고 사용해 주시기 바랍니다.</p>
+<h3 id="install">설치 방법</h3>
+<p>macOS 13 이상이 필요하며, Mac용 카카오톡이 설치되어 로그인된 상태여야 합니다.</p>
+<p><strong>DMG</strong>: <a href="/">1Peek 웹사이트</a> 또는 <a href="https://github.com/woojundev/1peek/releases/latest">GitHub Releases</a>에서 내려받은 뒤, 1Peek을 응용 프로그램 폴더로 옮기면 됩니다.</p>
+<p><strong>Homebrew</strong>:</p>
+<div class="brew"><code><span class="pre">brew tap woojundev/tap &amp;&amp; brew trust woojundev/tap &amp;&amp; </span><span class="main">brew install --cask 1peek</span></code><button class="copy" type="button" data-copy="brew tap woojundev/tap &amp;&amp; brew trust woojundev/tap &amp;&amp; brew install --cask 1peek">복사</button></div>
+<p>처음 실행할 때 열리는 창에서 카카오톡의 Data 폴더를 선택해 주면 됩니다. 이 과정은 최초 한 번만 거치면 됩니다.</p>
+<h3>한계</h3>
+<ul><li><strong>현재는 Mac만 지원합니다.</strong> Windows 버전은 준비 중이며, iPhone이나 안드로이드 앱 계획은 없습니다.</li><li><strong>Mac용 카카오톡이 설치되어 로그인되어 있어야 합니다.</strong> 1Peek은 Mac의 카카오톡이 수신한 메시지만 보여줄 수 있습니다.</li><li><strong>사진은 전송 후 약 3일이 지나면 만료됩니다.</strong> 그보다 오래된 사진은 열리지 않을 수 있습니다.</li><li>움직이는 이모티콘은 정지 이미지로 표시됩니다.</li><li>카카오톡이 업데이트된 뒤에는 1Peek도 업데이트가 필요할 수 있습니다.</li></ul>
+<h2 id="closing">마치며</h2>
+<p>메시지 하나를 잠깐 확인하는 정도라면 휴대폰의 기본 기능으로도 충분합니다. 하지만 1이 사라지지 않게 대화 전체의 흐름을 차분히 살펴보거나, 삭제된 메시지를 확인하고 싶다면 Mac에서 복사본을 읽는 방식이 가장 확실합니다. Mac을 사용하고 계신다면 1Peek을 한 번 사용해 보시기 바랍니다. 의견이나 버그 제보는 GitHub Issues로 언제든 남겨 주시면 됩니다.</p>
+<ul><li>웹사이트: <a href="/">1peek.jundev.me</a></li><li>GitHub: <a href="https://github.com/woojundev/1peek">woojundev/1peek</a></li></ul>
+</article>
+<aside class="card" aria-label="1Peek">
+  <div class="card-in">
+    <img src="/assets/icon.webp" width="48" height="48" alt="">
+    <p class="name">1Peek</p>
+    <p class="lede">Mac에서 카카오톡을 읽고 삭제된 메시지의 원문도 확인하세요.</p>
+    <a class="btn" href="https://github.com/woojundev/1peek/releases/latest/download/1Peek.dmg"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 16h12"/></svg>macOS 다운로드</a>
+    <p class="platform"><span>macOS 13 이상</span><span>Windows 준비 중</span></p>
+  </div>
+</aside>
+</main>
+<footer class="container foot">
+  <div class="row">
+    <a class="brand" href="/" aria-label="1Peek 처음으로"><img src="/assets/icon.webp" width="22" height="22" alt="">1Peek</a>
+    <a href="https://github.com/woojundev/1peek">GitHub</a>
+    <a href="https://woojun.dev">woojun.dev</a>
+  </div>
+  <p>1Peek은 AGPL-3.0 라이선스로 배포됩니다. 이름과 아이콘은 제외됩니다.</p>
+  <p>1Peek은 주식회사 카카오와 무관한 독립 프로젝트입니다. 카카오톡은 주식회사 카카오의 상표입니다.</p>
+</footer>
+<script>
+// Show the command that matters: start scrolled to the end, the setup steps fade out to the left.
+const tail = () => document.querySelectorAll('.brew code').forEach((c) => { c.scrollLeft = c.scrollWidth; });
+tail(); addEventListener('resize', tail);
+document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); } catch { return; }
+  b.textContent = '복사됨';
+  setTimeout(() => (b.textContent = '복사'), 2000);
+}));
+// Contents: mark the section being read. Closed by default on narrow screens.
+const toc = document.querySelector('.toc details');
+if (matchMedia('(max-width: 68rem)').matches) toc.open = false;
+const links = [...document.querySelectorAll('.toc a')];
+const heads = [...document.querySelectorAll('.read h2[id]')];
+const mark = () => {
+  const cur = heads.filter((h) => h.getBoundingClientRect().top < Math.min(innerHeight * .4, 360)).pop() ?? heads[0];
+  links.forEach((l) => l.toggleAttribute('aria-current', l.hash === '#' + cur.id));
+};
+mark(); addEventListener('scroll', mark, { passive: true });
+</script>
+</body>
+</html>
