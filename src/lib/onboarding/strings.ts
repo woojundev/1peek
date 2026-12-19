@@ -1,4 +1,6 @@
 // First-run copy, finalized with korean_writer. Use verbatim.
+import { isWindows } from '$lib/platform';
+
 const S = {
 	'intro.title': '1을 그대로 두고 읽고, 지워진 메시지도 놓치지 마세요.',
 	'intro.cta': '시작하기',
@@ -23,6 +25,8 @@ const S = {
 	'err.version.meta': '카카오톡 {version}',
 	'err.noKakao.title': '카카오톡이 설치되어 있지 않아요',
 	'err.noKakao.cta': 'App Store에서 받기',
+	'err.notRunning.title': '카카오톡을 먼저 열어 주세요',
+	'err.notRunning.body': '이 PC에서 카카오톡을 열고 로그인한 뒤 다시 시도해 주세요. 처음 연결할 때만 카카오톡이 열려 있으면 돼요.',
 	'err.neverRun.title': '카카오톡을 먼저 열고 로그인해 주세요',
 	'err.neverRun.cta': '카카오톡 열기',
 	'err.retry': '다시 시도',
@@ -33,6 +37,14 @@ const S = {
 	'done.cta': '메시지 보기'
 } as const;
 
+/** Windows wording where it differs. */
+const W: Partial<Record<keyof typeof S, string>> = {
+	'lock.title': '1Peek을 Windows Hello로 잠글까요?',
+	'lock.body': '1Peek을 열거나 자리를 비운 뒤 Windows Hello를 요청해요.',
+	'err.login.body': '이 PC에서 카카오톡에 로그인한 뒤 다시 시도해 주세요.',
+	'err.noKakao.cta': '카카오톡 다운로드'
+};
+
 export type Key = keyof typeof S;
 export const t = (key: Key, vars: Record<string, string | number> = {}) =>
-	Object.entries(vars).reduce<string>((s, [k, v]) => s.replace(`{${k}}`, String(v)), S[key]);
+	Object.entries(vars).reduce<string>((s, [k, v]) => s.replace(`{${k}}`, String(v)), (isWindows && W[key]) || S[key]);

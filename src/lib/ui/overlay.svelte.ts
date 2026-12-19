@@ -1,5 +1,6 @@
 // Things drawn over the window: the link confirm, the photo viewer and its short confirmations. One instance each.
 import * as api from '$lib/api';
+import { os } from '$lib/platform';
 
 export type Photo = {
 	/** originals (what the viewer shows, saves and copies) */
@@ -20,7 +21,7 @@ export const overlay = $state<{ link: string | null; photo: Photo | null; toast:
 
 export const TOAST = {
 	saved: '다운로드 폴더에 저장했어요',
-	reveal: 'Finder에서 보기',
+	reveal: os('Finder에서 보기', '파일 탐색기에서 보기'),
 	copied: '이미지를 복사했어요',
 	failed: '사진을 불러오지 못했어요'
 };

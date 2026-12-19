@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Picture of the lock screen (lock B, DESIGN §14-2) in a small window: the two panes as flat bars, the panel on top.
 	import { arrive } from '$lib/motion';
+	import { os } from '$lib/platform';
 
 	const ROWS = [
 		[64, 120],
@@ -34,7 +35,7 @@
 						d="M15 19.6c-.2.6-.4 1.2-.7 1.7"
 					/><path d="M12 13c0 3 .4 5.6 1.4 8" /></svg
 				>
-				Touch ID 잠금 해제
+				{os('Touch ID 잠금 해제', 'Windows Hello 잠금 해제')}
 			</span>
 		</div>
 	</div>

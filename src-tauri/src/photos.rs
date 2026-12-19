@@ -61,6 +61,23 @@ fn extension(ct: &str, bytes: &[u8]) -> String {
 }
 
 /// Local time as `YYYYMMDD-HHMMSS`.
+#[cfg(windows)]
+fn stamp() -> String {
+    use windows_sys::Win32::System::SystemInformation::GetLocalTime;
+    // SAFETY: fills the struct we pass.
+    let t = unsafe {
+        let mut t = std::mem::zeroed();
+        GetLocalTime(&mut t);
+        t
+    };
+    format!(
+        "{:04}{:02}{:02}-{:02}{:02}{:02}",
+        t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond
+    )
+}
+
+/// Local time as `YYYYMMDD-HHMMSS`.
+#[cfg(not(windows))]
 fn stamp() -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -110,7 +127,7 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Res<T> + Send + 'static
     tauri::async_runtime::spawn_blocking(f).await.map_err(err)?
 }
 
-/// Saves the original to `~/Downloads/1Peek-YYYYMMDD-HHMMSS.<ext>` and returns the path.
+/// Saves the original to the Downloads folder as `1Peek-YYYYMMDD-HHMMSS.<ext>` and returns the path.
 #[tauri::command]
 pub async fn save_image(app: AppHandle, url: String) -> Res<String> {
     let dir = app.path().download_dir().map_err(err)?;
@@ -123,7 +140,7 @@ pub async fn save_image(app: AppHandle, url: String) -> Res<String> {
     .await
 }
 
-/// Shows the file selected in Finder.
+/// Shows the file selected in Finder (Explorer on Windows).
 #[tauri::command]
 pub fn reveal_path(path: String) -> Res<()> {
     tauri_plugin_opener::reveal_item_in_dir(path).map_err(err)

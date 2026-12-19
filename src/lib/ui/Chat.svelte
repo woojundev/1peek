@@ -8,6 +8,7 @@
 	import { buildItems } from '$lib/transcript';
 	import { fadeIn, reducedMotion } from '$lib/motion';
 	import { overlay } from './overlay.svelte';
+	import { modKey } from '$lib/platform';
 	import type { Message, Room } from '$lib/types';
 
 	let room = $state.raw<Room | null>(null);
@@ -81,7 +82,7 @@
 	}
 	function onkeydown(e: KeyboardEvent) {
 		const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
-		if (e.metaKey && e.key === 'ArrowDown' && !typing && !overlay.photo && !overlay.link && room) {
+		if (modKey(e) && e.key === 'ArrowDown' && !typing && !overlay.photo && !overlay.link && room) {
 			e.preventDefault();
 			latest();
 		}

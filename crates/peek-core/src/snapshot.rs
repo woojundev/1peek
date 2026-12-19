@@ -20,7 +20,7 @@ pub struct Snapshot {
     hide_business: bool,
     /// Per room, parsed on first use.
     watermarks: RefCell<HashMap<i64, Option<Watermarks>>>,
-    _copy: Copy,
+    _copy: Option<Copy>,
 }
 
 struct Copy(PathBuf);
@@ -145,8 +145,24 @@ impl Snapshot {
             me: acc.user_id as i64,
             hide_business: true,
             watermarks: RefCell::default(),
-            _copy: copy,
+            _copy: Some(copy),
         })
+    }
+
+    /// KakaoTalk for Windows: copies the account's databases, loads them into memory in the Mac
+    /// layout and deletes the copies (`tmp_dir` must be empty and private).
+    pub fn open_win(acc: &crate::WinAccount, tmp_dir: &Path) -> Result<Snapshot> {
+        crate::win::open(acc, tmp_dir)
+    }
+
+    pub(crate) fn in_memory(conn: Connection, me: i64) -> Snapshot {
+        Snapshot {
+            conn,
+            me,
+            hide_business: true,
+            watermarks: RefCell::default(),
+            _copy: None,
+        }
     }
 
     /// Whether business/channel rooms are left out of rooms, search and deleted (default true).

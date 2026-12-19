@@ -22,7 +22,7 @@ async function on<T>(event: string, cb: (payload: T) => void): Promise<() => voi
 export const setupState = () => call<SetupState>('setup_state');
 /** Rejects with 'noKakao' | 'kakaoNeverRun' (no panel) when there is no folder to pick. */
 export const pickFolder = () => call<boolean>('pick_folder');
-/** Opens KakaoTalk, or its Mac App Store page when it isn't installed. */
+/** Opens KakaoTalk, or where to get it (Mac App Store / download page) when it isn't installed. */
 export const openKakao = () => call<void>('open_kakao');
 export const findAccount = () => call<void>('find_account');
 export const rooms = () => call<Room[]>('rooms');
@@ -46,7 +46,7 @@ export const setSettings = (patch: Partial<Settings>) => call<Settings>('set_set
 export const openSettings = () => call<void>('open_settings');
 export const appInfo = () => call<AppInfo>('app_info');
 export const clearPhotoCache = () => call<void>('clear_photo_cache');
-/** Touch ID / password prompt (system sheet). true = unlocked. */
+/** Touch ID / password prompt (Windows Hello on Windows). true = unlocked. */
 export const unlock = () => call<boolean>('unlock');
 export const lockState = () => call<boolean>('lock_state');
 /** Quits for real, even when running in the background. */

@@ -2,6 +2,7 @@
 	// Lock screen (DESIGN §14): the two-pane frame stays, every name/photo/message is a flat bar, and a small panel
 	// asks for Touch ID. Nothing real is rendered here. While the system sheet is up the panel steps aside.
 	import { unlock } from '$lib/api';
+	import { os } from '$lib/platform';
 
 	let { onunlock }: { onunlock: () => void } = $props();
 
@@ -55,7 +56,7 @@
 					d="M15 19.6c-.2.6-.4 1.2-.7 1.7"
 				/><path d="M12 13c0 3 .4 5.6 1.4 8" /></svg
 			>
-			Touch ID 잠금 해제
+			{os('Touch ID 잠금 해제', 'Windows Hello 잠금 해제')}
 		</button>
 	</div>
 </div>

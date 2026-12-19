@@ -31,16 +31,18 @@
 	} = $props();
 
 	type Step = 'intro' | 'folder' | 'notify' | 'lock' | 'scan' | 'error' | 'done';
-	type Err = { kind: 'folder' | 'login' | 'version' | 'noKakao' | 'neverRun'; version?: string; retry: () => void };
+	type Err = { kind: 'folder' | 'login' | 'version' | 'noKakao' | 'neverRun' | 'notRunning'; version?: string; retry: () => void };
 
 	// Error codes from the backend (`account-done.error`, `setup_state.error`):
 	// 'wrongFolder', 'notLoggedIn', 'unsupported:<KakaoTalk version>'; anything else reads as unsupported.
 	// Also `setup_state.step` / `pick_folder` rejection 'noKakao' | 'kakaoNeverRun' (button opens App Store / KakaoTalk).
+	// Windows: 'kakaoNotRunning' (the first connection reads the key from the running KakaoTalk).
 	function toErr(code: string | undefined, retry: () => void): Err {
 		if (code === 'wrongFolder') return { kind: 'folder', retry: chooseFolder };
 		if (code === 'noKakao') return { kind: 'noKakao', retry: openKakao };
 		if (code === 'kakaoNeverRun') return { kind: 'neverRun', retry: openKakao };
 		if (code === 'notLoggedIn') return { kind: 'login', retry };
+		if (code === 'kakaoNotRunning') return { kind: 'notRunning', retry };
 		const version = code?.startsWith('unsupported:') ? code.slice('unsupported:'.length) : undefined;
 		return { kind: 'version', version, retry };
 	}
@@ -251,6 +253,9 @@
 				<div class="acts">
 					{#if err.kind === 'noKakao' || err.kind === 'neverRun'}
 						<button class="btn" onclick={err.retry}>{t(`err.${err.kind}.cta`)}</button>
+					{:else if err.kind === 'notRunning'}
+						<button class="btn" onclick={err.retry}>{t('err.retry')}</button>
+						<button class="btn sub" onclick={openKakao}>{t('err.neverRun.cta')}</button>
 					{:else if err.kind === 'version'}
 						<button class="btn" disabled={busy || latest} onclick={update}>{t(latest ? 'err.latest' : 'err.update')}</button>
 						<button class="btn sub" disabled={busy} onclick={err.retry}>{t('err.retry')}</button>

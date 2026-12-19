@@ -6,6 +6,7 @@
 	import * as api from '$lib/api';
 	import { roomTitle } from '$lib/format';
 	import { fade } from '$lib/motion';
+	import { os } from '$lib/platform';
 	import { prefs, save } from '$lib/settings.svelte';
 	import type { AppInfo, Appearance, Room, Settings, UpdateStatus } from '$lib/types';
 
@@ -23,6 +24,7 @@
 	];
 	const AWAY: Settings['lockAfterMinutes'][] = [1, 5, 15, 60];
 	const BG = '백그라운드에서 계속 실행';
+	const LOCK = os('Touch ID로 잠금', 'Windows Hello로 잠금');
 	const QUIT = '1Peek 완전히 종료';
 	const AUTO = '자동 업데이트';
 
@@ -203,7 +205,7 @@
 					{/if}
 				{:else if tab === 'privacy'}
 					<section class="g">
-						{#snippet lock()}<Switch on={s.lock} label="Touch ID로 잠금" onchange={(v) => save({ lock: v })} />{/snippet}
+						{#snippet lock()}<Switch on={s.lock} label={LOCK} onchange={(v) => save({ lock: v })} />{/snippet}
 						{#snippet away()}
 							<label class={['pb', 'pop', { off: !s.lock }]}>
 								<select
@@ -219,7 +221,7 @@
 								>
 							</label>
 						{/snippet}
-						{@render row('Touch ID로 잠금', lock)}
+						{@render row(LOCK, lock)}
 						{@render row('자리 비움 시 잠금', away)}
 					</section>
 					<section class="g">

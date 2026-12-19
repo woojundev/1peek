@@ -1,6 +1,7 @@
 mod alerts;
 mod auth;
 mod away;
+mod kakao;
 mod photos;
 mod settings;
 mod update;
@@ -10,11 +11,15 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
-use peek_core::{Account, Message, Room, SearchHit, Snapshot};
+use kakao::Account;
+use peek_core::{Message, Room, SearchHit, Snapshot};
 use serde::Serialize;
 use serde_json::{Map, Value};
 use settings::Settings;
-use tauri::menu::{Menu, MenuItem, MenuItemKind, PredefinedMenuItem};
+#[cfg(target_os = "macos")]
+use tauri::menu::MenuItemKind;
+#[cfg(any(target_os = "macos", windows))]
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_autostart::ManagerExt as _;
 use tauri_plugin_dialog::DialogExt;
@@ -22,7 +27,7 @@ use tauri_plugin_notification::NotificationExt;
 
 struct AppState {
     data_dir: PathBuf,
-    /// Our own file holding only the account number (re-derivable from KakaoTalk's files in seconds).
+    /// Our own file remembering the account (see `kakao::store`).
     account_file: PathBuf,
     tmp_dir: PathBuf,
     account: Mutex<Option<Account>>,
@@ -33,7 +38,7 @@ struct AppState {
     watching: AtomicBool,
     settings_file: PathBuf,
     settings: Mutex<Settings>,
-    /// WKWebView's network cache (holds the loaded photos).
+    /// The webview's network cache (holds the loaded photos).
     web_cache: PathBuf,
     locked: AtomicBool,
     /// Last snapshot's state for notifications; `None` until the next snapshot sets it.
@@ -50,21 +55,10 @@ fn code(e: &peek_core::Error) -> String {
     use peek_core::Error::*;
     match e {
         NoAccount | UserIdNotFound => "notLoggedIn".into(),
+        KakaoNotRunning => "kakaoNotRunning".into(),
         Io(_) | DbNotFound => "wrongFolder".into(),
-        _ => format!("unsupported:{}", kakao_version()),
+        _ => format!("unsupported:{}", kakao::version()),
     }
-}
-
-fn kakao_version() -> String {
-    plist::Value::from_file("/Applications/KakaoTalk.app/Contents/Info.plist")
-        .ok()
-        .and_then(|v| {
-            v.as_dictionary()?
-                .get("CFBundleShortVersionString")?
-                .as_string()
-                .map(String::from)
-        })
-        .unwrap_or_default()
 }
 
 #[derive(Serialize)]
@@ -75,74 +69,26 @@ struct SetupState {
     error: Option<String>,
 }
 
-fn kakao_data_dir() -> PathBuf {
-    let home = std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .unwrap_or_default();
-    home.join("Library/Containers/com.kakao.KakaoTalkMac/Data")
-}
-
-const KAKAO_ID: &str = "com.kakao.KakaoTalkMac";
-
-/// Whether an app with this bundle id is registered with Launch Services (no permission needed).
-#[cfg(target_os = "macos")]
-fn app_installed(bundle_id: &str) -> bool {
-    use objc2_app_kit::NSWorkspace;
-    use objc2_foundation::NSString;
-    NSWorkspace::sharedWorkspace()
-        .URLForApplicationWithBundleIdentifier(&NSString::from_str(bundle_id))
-        .is_some()
-}
-#[cfg(not(target_os = "macos"))]
-fn app_installed(_: &str) -> bool {
-    true
-}
-
-/// `noKakao` (not installed) or `kakaoNeverRun` (no container yet, stat only); `None` otherwise.
+/// `noKakao` (not installed) or `kakaoNeverRun` (no data folder yet, stat only); `None` otherwise.
 fn kakao_missing(st: &AppState) -> Option<&'static str> {
-    if !app_installed(KAKAO_ID) {
+    if !kakao::installed() {
         return Some("noKakao");
     }
-    let container = st.data_dir.parent()?;
-    (!container.exists()).then_some("kakaoNeverRun")
+    kakao::never_run(&st.data_dir).then_some("kakaoNeverRun")
 }
 
-fn can_read(st: &AppState) -> bool {
-    std::fs::read_dir(peek_core::db_dir(&st.data_dir)).is_ok()
-}
+type Stamp = Vec<Option<(u64, SystemTime)>>;
 
-fn stored_user_id(st: &AppState) -> Option<u64> {
-    std::fs::read_to_string(&st.account_file)
-        .ok()?
-        .trim()
-        .parse()
-        .ok()
-}
-
-fn store_user_id(st: &AppState, id: u64) -> Res<()> {
-    use std::io::Write;
-    use std::os::unix::fs::OpenOptionsExt;
-    let mut f = std::fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .mode(0o600)
-        .open(&st.account_file)
-        .map_err(err)?;
-    f.write_all(id.to_string().as_bytes()).map_err(err)
-}
-
-type Stamp = [Option<(u64, SystemTime)>; 2];
-
-/// Size and mtime of the account's database and its WAL (stat only, never opened).
+/// Size and mtime of the account's databases and WALs (stat only, never opened).
 fn source_stamp(data_dir: &Path, acc: &Account) -> Stamp {
-    let db = peek_core::db_dir(data_dir).join(peek_core::db_name(acc.user_id, &acc.uuid));
-    let wal = PathBuf::from(format!("{}-wal", db.display()));
     let stat = |p: &Path| {
         let m = std::fs::metadata(p).ok()?;
         Some((m.len(), m.modified().ok()?))
     };
-    [stat(&db), stat(&wal)]
+    kakao::sources(data_dir, acc)
+        .iter()
+        .map(|p| stat(p))
+        .collect()
 }
 
 /// Opens a fresh snapshot for the current account and replaces the old one.
@@ -158,7 +104,7 @@ fn reopen(st: &AppState) -> Res<()> {
         .as_nanos();
     let dir = st.tmp_dir.join(nanos.to_string());
     std::fs::create_dir_all(&dir).map_err(err)?;
-    let mut snap = Snapshot::open(&st.data_dir, acc, &dir).map_err(|e| code(&e))?;
+    let mut snap = kakao::open(&st.data_dir, acc, &dir).map_err(|e| code(&e))?;
     snap.set_hide_business(st.settings.lock().unwrap().hide_business);
     let old = st.snapshot.lock().unwrap().replace(snap);
     drop(old);
@@ -227,16 +173,12 @@ fn setup_state(app: AppHandle) -> SetupState {
     if st.snapshot.lock().unwrap().is_some() {
         return s("ready");
     }
-    if !can_read(&st) {
+    if !kakao::can_read(&st.data_dir) {
         return s(kakao_missing(&st).unwrap_or("needFolder"));
     }
-    let (Some(user_id), Ok(uuid)) = (stored_user_id(&st), peek_core::device_uuid()) else {
+    let Some(acc) = kakao::stored(&st.data_dir, &st.account_file) else {
         return s("needAccount");
     };
-    let acc = Account { user_id, uuid };
-    if peek_core::verify(&st.data_dir, &acc).is_err() {
-        return s("needAccount");
-    }
     match ready(&app, acc) {
         Ok(()) => s("ready"),
         Err(e) => SetupState {
@@ -259,25 +201,15 @@ async fn pick_folder(app: AppHandle) -> Res<bool> {
         .file()
         .set_directory(start)
         .blocking_pick_folder();
-    Ok(picked.is_some() && can_read(&st))
+    Ok(picked.is_some() && kakao::can_read(&st.data_dir))
 }
 
-/// Opens KakaoTalk, or its Mac App Store page when it isn't installed.
+/// Opens KakaoTalk, or where to get it when it isn't installed.
 #[tauri::command]
 fn open_kakao() -> Res<()> {
-    let open = |args: &[&str]| {
-        std::process::Command::new("open")
-            .args(args)
-            .status()
-            .is_ok_and(|s| s.success())
-    };
-    let ok = if app_installed(KAKAO_ID) {
-        open(&["-b", KAKAO_ID])
-    } else {
-        open(&["macappstore://apps.apple.com/app/id869223134"])
-            || open(&["https://apps.apple.com/app/id869223134?mt=12"])
-    };
-    ok.then_some(()).ok_or_else(|| "open failed".into())
+    kakao::open_app()
+        .then_some(())
+        .ok_or_else(|| "open failed".into())
 }
 
 #[derive(Clone, Serialize)]
@@ -300,15 +232,11 @@ fn find_account(app: AppHandle) {
     std::thread::spawn(move || {
         let run = || -> Res<()> {
             let st = app.state::<AppState>();
-            let uuid = peek_core::device_uuid().map_err(|e| code(&e))?;
-            let hashes = peek_core::account_hashes(&st.data_dir).map_err(|e| code(&e))?;
             let cancel = AtomicBool::new(false);
             let last = Mutex::new(0f32);
-            let user_id = peek_core::find_user_id(
-                &hashes,
+            let acc = kakao::find(
+                &st.data_dir,
                 |r| {
-                    // Most ids have 9 digits, searched first (the first 9% of the range).
-                    let r = (r / 0.09).min(0.99);
                     let mut l = last.lock().unwrap();
                     if r - *l >= 0.01 || r >= 1.0 {
                         *l = r;
@@ -318,9 +246,7 @@ fn find_account(app: AppHandle) {
                 &cancel,
             )
             .map_err(|e| code(&e))?;
-            let acc = Account { user_id, uuid };
-            peek_core::verify(&st.data_dir, &acc).map_err(|e| code(&e))?;
-            store_user_id(&st, user_id)?;
+            kakao::store(&st.account_file, &acc).map_err(err)?;
             ready(&app, acc)
         };
         let r = run();
@@ -585,7 +511,7 @@ fn dir_size(p: &Path) -> u64 {
 async fn app_info(app: AppHandle) -> AppInfo {
     let st = app.state::<AppState>();
     AppInfo {
-        kakao_version: kakao_version(),
+        kakao_version: kakao::version(),
         account_connected: st.snapshot.lock().unwrap().is_some(),
         data_folder: st.data_dir.to_string_lossy().into_owned(),
         app_version: app.package_info().version.to_string(),
@@ -625,7 +551,8 @@ async fn unlock(app: AppHandle) -> Res<bool> {
     if !st.locked.load(Ordering::SeqCst) {
         return Ok(true);
     }
-    let ok = tauri::async_runtime::spawn_blocking(auth::authenticate)
+    let handle = app.clone();
+    let ok = tauri::async_runtime::spawn_blocking(move || auth::authenticate(&handle))
         .await
         .map_err(err)?;
     if ok {
@@ -652,9 +579,74 @@ struct OpenRoom {
     chat_id: String,
 }
 
+/// The Mac app menu: Settings, and Quit that only hides in background mode.
+#[cfg(target_os = "macos")]
+fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let menu = Menu::default(app)?;
+    if let Some(MenuItemKind::Submenu(about)) = menu.items()?.into_iter().next() {
+        about.insert(&PredefinedMenuItem::separator(app)?, 1)?;
+        let item = MenuItem::with_id(app, "settings", "설정…", true, Some("CmdOrCtrl+,"))?;
+        about.insert(&item, 2)?;
+        // The system Quit can't be stopped, so ⌘Q is ours (it only hides in background mode).
+        let last = about.items()?.len().saturating_sub(1);
+        if let Some(MenuItemKind::Predefined(_)) = about.items()?.get(last) {
+            about.remove_at(last)?;
+        }
+        let quit = "1Peek 종료";
+        about.append(&MenuItem::with_id(
+            app,
+            "quit",
+            quit,
+            true,
+            Some("CmdOrCtrl+Q"),
+        )?)?;
+        let all = MenuItem::with_id(
+            app,
+            "quit-all",
+            "1Peek 완전히 종료",
+            true,
+            Some("Alt+CmdOrCtrl+Q"),
+        )?;
+        about.append(&all)?;
+    }
+    Ok(menu)
+}
+
+/// Windows has no app menu: the tray icon opens the window, and its menu has Settings and Quit.
+#[cfg(windows)]
+fn tray(app: &AppHandle) -> tauri::Result<()> {
+    use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+    let menu = Menu::with_items(
+        app,
+        &[
+            &MenuItem::with_id(app, "settings", "설정…", true, None::<&str>)?,
+            &PredefinedMenuItem::separator(app)?,
+            &MenuItem::with_id(app, "quit-all", "1Peek 완전히 종료", true, None::<&str>)?,
+        ],
+    )?;
+    let mut b = TrayIconBuilder::with_id("main")
+        .tooltip("1Peek")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_tray_icon_event(|tray, e| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = e
+            {
+                show_main(tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        b = b.icon(icon.clone());
+    }
+    b.build(app).map(|_| ())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         // A second launch focuses this one instead of starting another.
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             show_main(app)
@@ -664,37 +656,10 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::Builder::new().build())
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .menu(|app| {
-            let menu = Menu::default(app)?;
-            if let Some(MenuItemKind::Submenu(about)) = menu.items()?.into_iter().next() {
-                about.insert(&PredefinedMenuItem::separator(app)?, 1)?;
-                let item = MenuItem::with_id(app, "settings", "설정…", true, Some("CmdOrCtrl+,"))?;
-                about.insert(&item, 2)?;
-                // The system Quit can't be stopped, so ⌘Q is ours (it only hides in background mode).
-                let last = about.items()?.len().saturating_sub(1);
-                if let Some(MenuItemKind::Predefined(_)) = about.items()?.get(last) {
-                    about.remove_at(last)?;
-                }
-                let quit = "1Peek 종료";
-                about.append(&MenuItem::with_id(
-                    app,
-                    "quit",
-                    quit,
-                    true,
-                    Some("CmdOrCtrl+Q"),
-                )?)?;
-                let all = MenuItem::with_id(
-                    app,
-                    "quit-all",
-                    "1Peek 완전히 종료",
-                    true,
-                    Some("Alt+CmdOrCtrl+Q"),
-                )?;
-                about.append(&all)?;
-            }
-            Ok(menu)
-        })
+        .plugin(tauri_plugin_updater::Builder::new().build());
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(app_menu);
+    builder
         .on_menu_event(|app, e| match e.id().as_ref() {
             "settings" => {
                 let app = app.clone();
@@ -721,7 +686,7 @@ pub fn run() {
             let settings_file = data.join("settings.json");
             let settings = Settings::load(&settings_file);
             app.manage(AppState {
-                data_dir: kakao_data_dir(),
+                data_dir: kakao::data_dir(),
                 account_file: data.join("account"),
                 tmp_dir,
                 account: Mutex::new(None),
@@ -732,7 +697,11 @@ pub fn run() {
                 settings_file,
                 locked: AtomicBool::new(settings.lock),
                 settings: Mutex::new(settings),
+                // The webview's own data folder (holds its HTTP cache of photos).
+                #[cfg(not(windows))]
                 web_cache: cache.join("WebKit"),
+                #[cfg(windows)]
+                web_cache: app.path().app_local_data_dir()?.join("EBWebView"),
                 baseline: Mutex::new(None),
             });
             app.manage(update::Updates::default());
@@ -748,7 +717,9 @@ pub fn run() {
                     let _ = handle.emit_to("main", "open-room", OpenRoom { chat_id });
                 }
             })?;
-            // Locks right away when the screen locks, the Mac sleeps or the screensaver starts…
+            #[cfg(windows)]
+            tray(app.handle())?;
+            // Locks right away when the screen locks, the computer sleeps or the screensaver starts…
             let handle = app.handle().clone();
             away::on_leave(move || {
                 if lock_on(&handle) {
