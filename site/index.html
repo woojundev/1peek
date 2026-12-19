@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1Peek: 1을 지우지 않고 읽기</title>
+<meta name="description" content="Mac에서 카카오톡을 읽고 삭제된 메시지의 원문도 확인합니다.">
+<link rel="canonical" href="https://1peek.woojun.dev/">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1F2025" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="1Peek">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://1peek.woojun.dev/">
+<meta property="og:title" content="1Peek: 1을 지우지 않고 읽기">
+<meta property="og:description" content="Mac에서 카카오톡을 읽고 삭제된 메시지의 원문도 확인합니다.">
+<meta property="og:image" content="https://1peek.woojun.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="1Peek 아이콘과 '1을 지우지 않고 읽기' 문구">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="1Peek: 1을 지우지 않고 읽기">
+<meta name="twitter:description" content="Mac에서 카카오톡을 읽고 삭제된 메시지의 원문도 확인합니다.">
+<meta name="twitter:image" content="https://1peek.woojun.dev/og.png">
+<meta name="twitter:image:alt" content="1Peek 아이콘과 '1을 지우지 않고 읽기' 문구">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="container nav">
+  <a class="brand" href="./" aria-label="1Peek 처음으로"><img src="assets/icon.webp" width="30" height="30" alt="">1Peek</a>
+  <ul>
+    <li><a href="#faq">자주 묻는 질문</a></li>
+    <li><a href="https://github.com/woojundev/1peek">GitHub</a></li>
+  </ul>
+</header>
+
+<main>
+  <section class="container hero">
+    <img class="mark" src="assets/icon.webp" width="84" height="84" alt="">
+    <h1>1을 지우지 않고 읽기</h1>
+    <p class="lede">Mac에서 카카오톡을 읽고 삭제된 메시지의 원문도 확인합니다.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/woojundev/1peek/releases/latest"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 16h12"/></svg>macOS 다운로드</a>
+      <div class="brew"><code>brew install --cask woojundev/tap/1peek</code><button class="copy" type="button" data-copy="brew install --cask woojundev/tap/1peek">복사</button></div>
+    </div>
+    <p class="platform"><span>macOS 13 이상</span><span>Windows 준비 중</span></p>
+  </section>
+
+  <section class="container showcase" aria-label="1Peek 화면">
+    <figure class="window">
+    <picture>
+      <source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="assets/mchat-dark.webp 2x">
+      <source media="(max-width: 40rem)" srcset="assets/mchat-light.webp 2x">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/window-dark.webp 2x">
+      <img src="assets/window-light.webp" srcset="assets/window-light.webp 2x" width="2584" height="1744" fetchpriority="high" alt="안 읽은 수와 삭제된 메시지 원문이 표시된 1Peek 그룹 채팅 화면">
+    </picture>
+    </figure>
+  </section>
+
+  <section class="container features" aria-label="기능">
+    <div class="plates">
+      <article class="plate">
+        <figure class="tall">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/list-dark.webp 2x"><img src="assets/list-light.webp" srcset="assets/list-light.webp 2x" width="360" height="720" alt="안 읽은 수 배지가 그대로 남은 채팅방 목록"></picture>
+        </figure>
+        <h2 class="pt">사라지지 않는 1</h2>
+        <p>카카오톡에서 읽지 않은 메시지의 1이 그대로 유지됩니다.</p>
+      </article>
+      <article class="plate">
+        <figure>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/zoom-deleted-dark.webp 2x"><img src="assets/zoom-deleted-light.webp" srcset="assets/zoom-deleted-light.webp 2x" width="576" height="198" alt="점선 테두리로 표시된 삭제된 메시지의 원문"></picture>
+        </figure>
+        <h2 class="pt">삭제된 메시지 원문 유지</h2>
+        <p>삭제된 메시지의 원문이 유지되며 '삭제된 메시지' 탭에 모입니다.</p>
+      </article>
+    </div>
+    <div class="plates second">
+      <article class="plate">
+        <figure>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/unread-dark.webp 2x"><img src="assets/unread-light.webp" srcset="assets/unread-light.webp 2x" width="434" height="306" alt="메시지마다 노란 숫자로 표시된 안 읽은 사람 수"></picture>
+        </figure>
+        <h2 class="pt">안 읽은 사람 수 표시</h2>
+        <p>모든 메시지 옆에 아직 읽지 않은 사람 수가 표시됩니다.</p>
+      </article>
+      <article class="plate">
+        <figure>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/locked-dark.webp 2x"><img src="assets/locked-light.webp" srcset="assets/locked-light.webp 2x" width="520" height="330" alt="Touch ID 잠금 해제 버튼이 있는 1Peek 잠금 화면"></picture>
+        </figure>
+        <h2 class="pt">Touch ID 잠금</h2>
+        <p>앱을 열거나 자리를 비울 때 1Peek을 잠급니다.</p>
+      </article>
+    </div>
+
+    <dl class="more">
+      <div><dt>검색</dt><dd>모든 채팅방의 메시지를 한 번에 검색합니다.</dd></div>
+      <div><dt>사진</dt><dd>사진을 크게 보고 저장하거나 복사합니다.</dd></div>
+      <div><dt>알림</dt><dd>조용히 보낸 메시지와 삭제된 메시지 알림을 켤 수 있습니다.</dd></div>
+    </dl>
+  </section>
+
+    <section class="container safe">
+      <h2>Mac의 사본만 읽습니다</h2>
+      <ul>
+        <li>카카오톡 서버와 연결하지 않습니다.</li>
+        <li>직접 선택한 Data 폴더에만 접근합니다.</li>
+        <li>누구나 GitHub에서 코드를 확인할 수 있습니다.</li>
+      </ul>
+    </section>
+
+    <section class="container faq" id="faq">
+      <h2>자주 묻는 질문</h2>
+      <div>
+        <details open><summary>1이 정말 유지되나요?</summary><p>네. 1Peek은 Mac에 저장된 카카오톡 데이터의 복사본만 읽으며 카카오톡 서버와 통신하지 않습니다. 카카오톡에서 채팅방을 열면 기존과 같이 1이 사라집니다.</p></details>
+        <details><summary>대화 내용이 외부로 전송되나요?</summary><p>아니요. 1Peek은 사진과 프로필 이미지를 불러오거나 GitHub에서 업데이트를 확인할 때만 네트워크를 사용합니다.</p></details>
+        <details><summary>전체 디스크 접근 권한이 필요한가요?</summary><p>아니요. 선택한 Data 폴더에만 접근합니다.</p></details>
+        <details><summary>1Peek에서 메시지를 보낼 수 있나요?</summary><p>아니요, 읽기만 가능하며 답장은 카카오톡에서 보내시면 됩니다.</p></details>
+      </div>
+    </section>
+
+    <section class="container close" aria-label="다운로드">
+      <img src="assets/icon.webp" width="72" height="72" alt="">
+      <div class="actions">
+        <a class="btn" href="https://github.com/woojundev/1peek/releases/latest"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 16h12"/></svg>macOS 다운로드</a>
+        <div class="brew"><code>brew install --cask woojundev/tap/1peek</code><button class="copy" type="button" data-copy="brew install --cask woojundev/tap/1peek">복사</button></div>
+      </div>
+    </section>
+</main>
+
+<footer class="container foot">
+  <div class="row">
+    <a class="brand" href="./" aria-label="1Peek 처음으로"><img src="assets/icon.webp" width="22" height="22" alt="">1Peek</a>
+    <a href="https://github.com/woojundev/1peek">GitHub</a>
+    <span>만든 이 <a href="https://woojun.dev">woojun.dev</a></span>
+  </div>
+  <p>코드는 AGPL-3.0이며, 1Peek 이름과 아이콘은 제외됩니다.</p>
+  <p>1Peek은 주식회사 카카오와 무관한 독립 프로젝트입니다. 카카오톡은 주식회사 카카오의 상표입니다.</p>
+</footer>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); } catch { return; }
+  b.textContent = '복사됨';
+  setTimeout(() => (b.textContent = '복사'), 2000);
+}));
+</script>
+</body>
+</html>
