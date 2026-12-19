@@ -7,7 +7,7 @@ cask "1peek" do
   url "https://github.com/woojundev/1peek/releases/download/v#{version}/1Peek_#{version}_universal.dmg"
   name "1Peek"
   desc "Read KakaoTalk messages without clearing the unread count"
-  homepage "https://github.com/woojundev/1peek"
+  homepage "https://1peek.woojun.dev"
 
   auto_updates true
   depends_on macos: ">= :ventura"
