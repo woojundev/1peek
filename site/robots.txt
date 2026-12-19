@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://1peek.woojun.dev/sitemap.xml
+Sitemap: https://1peek.jundev.me/sitemap.xml
