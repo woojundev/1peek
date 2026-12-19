@@ -1,0 +1,26 @@
+/* Title band (DESIGN §2): both panes share one 52 px band; its controls sit on the traffic-light centre line.
+   trafficLightPosition {x:18, y:22} puts the 14 px buttons' centre 20 px from the top (AppKit keeps them 9 px above
+   the titlebar container's bottom, container = 14 + y). If that position changes, change --tl-center with it. */
+:root { --band: 52px; --tl-center: 26px; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-1);
+  background: var(--bg-content);
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: default; text-align: left; }
+button:focus { outline: none; }
+input { font: inherit; color: inherit; }
+
+/* squircle (rounded-square profile mask) */
+.sq {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C88 0 100 12 100 50S88 100 50 100 0 88 0 50 12 0 50 0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C88 0 100 12 100 50S88 100 50 100 0 88 0 50 12 0 50 0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}

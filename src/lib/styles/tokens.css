@@ -1,0 +1,167 @@
+/* 1Peek design tokens — single source for every color in the UI.
+   Neutrals are tinted toward the brand ink #1C1C23 (hue ~240°) so all grays share one hue.
+   Components use only the semantic tokens (--bg-*, --text-*, ...), never the scale directly.
+   Canonical copy: src/lib/styles/tokens.css */
+
+:root {
+  /* neutral scale (ink-tinted) */
+  --n-0:   #FFFFFF;
+  --n-25:  #F7F7F9;
+  --n-50:  #EFF0F2;
+  --n-100: #E4E5E9;
+  --n-200: #CDCED4;
+  --n-300: #A9AAB3;
+  --n-400: #868791;
+  --n-500: #666772;
+  --n-600: #4B4C56;
+  --n-700: #34353D;
+  --n-800: #27282E;
+  --n-850: #1F2025;
+  --n-900: #1C1C23; /* brand ink */
+  --n-950: #151519;
+
+  /* brand */
+  --yellow-500: #FFD000; /* brand badge yellow (icon) */
+  --yellow-600: #D9A400; /* yellow text on white */
+  --yellow-dk:  #E9B800; /* yellow on dark surfaces */
+}
+
+/* semantic — light */
+:root {
+  --bg-pane:      var(--n-0);    /* room list column (white, same sheet as transcript) */
+  --bg-content:   var(--n-0);    /* transcript */
+  --bg-raised:    var(--n-50);   /* selected row, search field (one gray step) */
+  --bg-hover:     var(--n-25);   /* row/tab under the pointer (half a step) */
+  --bg-bubble-in: var(--n-50);   /* received bubble (same level as pane) */
+  --bg-bubble-out:var(--n-900);
+  --text-bubble-out: var(--n-0);
+  --avatar-bg:    #C9D3DF;       /* default profile: pale blue-gray squircle */
+  --avatar-fg:    #FFFFFF;       /* default profile: person */
+  --bg-sheet:     var(--n-0);    /* link confirm dialog */
+  --sheet-shadow: 0 12px 32px rgba(28,28,35,.16), 0 0 0 1px rgba(28,28,35,.06); /* dialog only (window-like) */
+  --scrim:        rgba(28,28,35,.18);      /* behind the dialog */
+  --lightbox-bg:  rgba(16,16,20,.88);      /* photo viewer */
+  --lightbox-fg:  rgba(255,255,255,.92);   /* viewer controls (always on the dark backdrop, both modes) */
+  --lightbox-fg-2: rgba(255,255,255,.62);
+  --lightbox-nav: rgba(44,44,52,.72);      /* side arrows (also over a zoomed photo) */
+  --lightbox-nav-hover: rgba(64,64,74,.86);
+  --lightbox-ctl-hover: rgba(255,255,255,.14);
+  --lightbox-ctl-press: rgba(255,255,255,.22);
+  --btn-2:        var(--n-50);             /* secondary (gray) button */
+  --btn-2-hover:  var(--n-100);
+  --btn-2-press:  var(--n-200);
+  --media-glyph-bg: rgba(28,28,35,.55);    /* video play circle */
+  --media-glyph:  var(--n-0);
+  --media-dim:    rgba(16,16,20,.45);      /* "+n" over the 4th photo */
+  --on-media:     var(--n-0);
+  --fab-edge:     0 0 0 1px rgba(28,28,35,.08), 0 2px 8px rgba(28,28,35,.08); /* jump-to-latest button over the transcript */
+  --fab-badge:    var(--n-400);            /* its new-message count (gray, never yellow) */
+  --fab-badge-text: var(--n-0);
+
+  --text-1: var(--n-900);                 /* primary */
+  --text-2: rgba(28,28,35,.62);           /* secondary: preview, sender */
+  --text-3: rgba(28,28,35,.42);           /* tertiary: time, captions, idle tabs */
+  --line:   rgba(28,28,35,.08);           /* hairlines */
+  --raised-edge: transparent;             /* light: no edge, the gray fill is enough */
+
+  --peek-fill: var(--yellow-500);          /* unread count badge */
+  --peek-ink:  var(--n-900);
+  --peek-text: var(--yellow-600);          /* the "1" next to a message */
+
+  /* first run (onboarding) */
+  --btn-bg:     var(--n-900);              /* primary button */
+  --btn-text:   var(--n-0);
+  --btn-hover:  var(--n-800);
+  --btn-press:  var(--n-950);
+  --track:      var(--n-50);               /* progress track */
+  --fill:       var(--n-900);              /* progress fill */
+
+  /* settings window controls (macOS proportions, ink instead of system blue) */
+  --switch-off:   rgba(28,28,35,.10);      /* track, off */
+  --switch-on:    var(--n-900);            /* track, on */
+  --switch-knob:  #FFFFFF;                 /* knob, on */
+  --switch-knob-off: #FFFFFF;              /* knob, off */
+  --switch-knob-shadow: 0 0 0 .5px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.08);
+  --ctl-bg:       #FFFFFF;                 /* push button, popup, selected segment */
+  --ctl-shadow:   0 0 0 .5px rgba(0,0,0,.16), 0 .5px 1.5px rgba(0,0,0,.14);
+  --ctl-press:    var(--n-50);
+  --seg-track:    rgba(28,28,35,.07);
+  --skeleton:     var(--n-50);             /* lock screen: flat placeholders */
+
+  /* depiction of the macOS open panel only (system colors, never used elsewhere) */
+  --sys-accent:  #007AFF;
+  --sys-window:  #FFFFFF;
+  --sys-sidebar: #F2F2F4;
+  --sys-control: #E9E9EB;
+  --sys-zebra:   #F5F5F6;
+  --sys-text:    rgba(0,0,0,.85);
+  --sys-text-2:  rgba(0,0,0,.5);
+  --sys-line:    rgba(0,0,0,.1);
+  --folder:     #6BC0F3;
+  --folder-tab: #4FA9E3;
+}
+
+/* semantic — dark */
+.dark {
+  --bg-pane:      var(--n-950);
+  --bg-content:   var(--n-850);
+  --bg-raised:    var(--n-800);
+  --bg-hover:     var(--n-850);
+  --bg-bubble-in: var(--n-800);
+  --bg-bubble-out:#E6E6EA;
+  --text-bubble-out: var(--n-900);
+  --avatar-bg:    #4A5361;
+  --avatar-fg:    rgba(255,255,255,.86);
+  --bg-sheet:     var(--n-800);
+  --sheet-shadow: 0 12px 32px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08);
+  --scrim:        rgba(0,0,0,.32);
+  --lightbox-bg:  rgba(10,10,12,.9);
+  --btn-2:        var(--n-700);
+  --btn-2-hover:  var(--n-600);
+  --btn-2-press:  var(--n-500);
+  --media-glyph-bg: rgba(0,0,0,.5);
+  --media-glyph:  #ECECEF;
+  --media-dim:    rgba(0,0,0,.5);
+  --on-media:     #FFFFFF;
+  --fab-edge:     0 0 0 1px rgba(255,255,255,.08), 0 2px 8px rgba(0,0,0,.32);
+  --fab-badge:    var(--n-400);
+  --fab-badge-text: var(--n-950);
+
+  --text-1: #ECECEF;
+  --text-2: rgba(236,236,239,.62);
+  --text-3: rgba(236,236,239,.40);
+  --line:   rgba(255,255,255,.07);
+  --raised-edge: rgba(255,255,255,.04);
+
+  --peek-fill: var(--yellow-dk);
+  --peek-ink:  var(--n-900);
+  --peek-text: var(--yellow-dk);
+
+  --btn-bg:     #E6E6EA;
+  --btn-text:   var(--n-900);
+  --btn-hover:  #F2F2F5;
+  --btn-press:  #D4D4DA;
+  --track:      var(--n-800);
+  --fill:       #E6E6EA;
+
+  --switch-off:   rgba(255,255,255,.12);
+  --switch-on:    #E6E6EA;
+  --switch-knob:  var(--n-900);            /* dark: light track + ink knob */
+  --switch-knob-off: #8F909A;              /* dimmed so it never reads as on */
+  --switch-knob-shadow: 0 0 0 .5px rgba(0,0,0,.2), 0 1px 2px rgba(0,0,0,.4);
+  --ctl-bg:       #4B4C56;
+  --ctl-shadow:   0 0 0 .5px rgba(0,0,0,.4), inset 0 .5px 0 rgba(255,255,255,.12);
+  --ctl-press:    #5A5B66;
+  --seg-track:    rgba(255,255,255,.07);
+  --skeleton:     var(--n-800);
+  --sys-accent:  #0A84FF;
+  --sys-window:  #1E1E1E;
+  --sys-sidebar: #262626;
+  --sys-control: #2E2E2E;
+  --sys-zebra:   #252525;
+  --sys-text:    rgba(255,255,255,.88);
+  --sys-text-2:  rgba(255,255,255,.5);
+  --sys-line:    rgba(255,255,255,.09);
+  --folder:     #63B8EE;
+  --folder-tab: #4A9FD8;
+}

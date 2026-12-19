@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%sveltekit.assets%/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>1Peek</title>
+    <script>
+      {
+        // Settings > 화면 모드 overrides the system appearance (src/lib/settings.svelte.ts keeps the cached value).
+        const m = matchMedia('(prefers-color-scheme: dark)');
+        const f = () => {
+          const a = localStorage.getItem('appearance') || 'system';
+          document.documentElement.classList.toggle('dark', a === 'system' ? m.matches : a === 'dark');
+        };
+        window.__peekTheme = f;
+        f();
+        m.addEventListener('change', f);
+      }
+    </script>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
