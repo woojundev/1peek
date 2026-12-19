@@ -3,10 +3,19 @@
    the titlebar container's bottom, container = 14 + y). If that position changes, change --tl-center with it. */
 :root { --band: 52px; --tl-center: 26px; }
 
+/* Windows has no system font with the weights used here; bundled Pretendard (OFL) stands in.
+   The Mac never reaches it (-apple-system comes first), so it is never loaded there. */
+@font-face {
+  font-family: 'Pretendard';
+  src: url('/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-display: block;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; }
 body {
-  font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Pretendard', 'Malgun Gothic', sans-serif;
   color: var(--text-1);
   background: var(--bg-content);
   word-break: keep-all;
