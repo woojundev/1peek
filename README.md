@@ -46,7 +46,9 @@ macOS 13 이상과 로그인된 Mac용 카카오톡이 필요합니다.
 ### Homebrew
 
 ```sh
-brew install --cask woojundev/tap/1peek
+brew tap woojundev/tap
+brew trust woojundev/tap
+brew install --cask 1peek
 ```
 
 ### 처음 실행
