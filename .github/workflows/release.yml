@@ -60,6 +60,19 @@ jobs:
           uploadUpdaterJson: true
           args: --target universal-apple-darwin
 
+      # tauri-action notarizes the app but not the DMG around it; Gatekeeper checks the DMG on download.
+      - name: Notarize and staple the DMG
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          TAG: v${{ steps.tauri.outputs.appVersion }}
+        run: |
+          dmg=$(ls target/universal-apple-darwin/release/bundle/dmg/*.dmg)
+          xcrun notarytool submit "$dmg" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait
+          xcrun stapler staple "$dmg"
+          gh release upload "$TAG" "$dmg" -R "$GITHUB_REPOSITORY" --clobber
+
       # The universal bundle must serve both Apple silicon and Intel.
       - name: latest.json lists both Mac architectures
         env:
