@@ -72,6 +72,9 @@ jobs:
           xcrun notarytool submit "$dmg" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait
           xcrun stapler staple "$dmg"
           gh release upload "$TAG" "$dmg" -R "$GITHUB_REPOSITORY" --clobber
+          # Same file under a stable name so the landing page can link releases/latest/download/1Peek.dmg.
+          cp "$dmg" "$RUNNER_TEMP/1Peek.dmg"
+          gh release upload "$TAG" "$RUNNER_TEMP/1Peek.dmg" -R "$GITHUB_REPOSITORY" --clobber
 
       # The universal bundle must serve both Apple silicon and Intel.
       - name: latest.json lists both Mac architectures
