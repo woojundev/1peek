@@ -3,29 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1Peek: 1을 지우지 않고 읽기</title>
-<meta name="description" content="Mac에서 카카오톡을 읽고 삭제된 메시지의 원문도 확인하세요.">
+<title>1Peek: 1을 지우지 않고 카카오톡 읽기</title>
+<meta name="description" content="Mac에서 1이 사라지지 않은 상태로 카카오톡 메시지를 읽을 수 있는 무료 오픈소스 앱입니다. 상대방에게 읽음 표시가 남지 않으며 삭제된 메시지의 원문도 확인할 수 있습니다.">
 <link rel="canonical" href="https://1peek.woojun.dev/">
+<link rel="author" href="https://woojun.dev">
+<!-- 검색 등록 확인: 네이버 서치어드바이저·Google Search Console에서 받은 코드를 content에 넣고 주석을 풉니다. -->
+<!-- <meta name="naver-site-verification" content=""> -->
+<!-- <meta name="google-site-verification" content=""> -->
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1F2025" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="1Peek">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://1peek.woojun.dev/">
-<meta property="og:title" content="1Peek: 1을 지우지 않고 읽기">
-<meta property="og:description" content="Mac에서 카카오톡을 읽고 삭제된 메시지의 원문도 확인하세요.">
+<meta property="og:title" content="1Peek: 1을 지우지 않고 카카오톡 읽기">
+<meta property="og:description" content="Mac에서 1이 사라지지 않은 상태로 카카오톡 메시지를 읽을 수 있는 무료 오픈소스 앱입니다. 상대방에게 읽음 표시가 남지 않으며 삭제된 메시지의 원문도 확인할 수 있습니다.">
 <meta property="og:image" content="https://1peek.woojun.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="1Peek 아이콘과 '1을 지우지 않고 읽기' 문구">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="1Peek: 1을 지우지 않고 읽기">
-<meta name="twitter:description" content="Mac에서 카카오톡을 읽고 삭제된 메시지의 원문도 확인하세요.">
+<meta name="twitter:title" content="1Peek: 1을 지우지 않고 카카오톡 읽기">
+<meta name="twitter:description" content="Mac에서 1이 사라지지 않은 상태로 카카오톡 메시지를 읽을 수 있는 무료 오픈소스 앱입니다. 상대방에게 읽음 표시가 남지 않으며 삭제된 메시지의 원문도 확인할 수 있습니다.">
 <meta name="twitter:image" content="https://1peek.woojun.dev/og.png">
 <meta name="twitter:image:alt" content="1Peek 아이콘과 '1을 지우지 않고 읽기' 문구">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://1peek.woojun.dev/#website",
+   "name": "1Peek",
+   "url": "https://1peek.woojun.dev/",
+   "inLanguage": "ko"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://1peek.woojun.dev/#app",
+   "name": "1Peek",
+   "description": "Mac에서 1이 사라지지 않은 상태로 카카오톡 메시지를 읽을 수 있는 무료 오픈소스 앱입니다. 상대방에게 읽음 표시가 남지 않으며 삭제된 메시지의 원문도 확인할 수 있습니다.",
+   "url": "https://1peek.woojun.dev/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "macOS 13+",
+   "softwareVersion": "0.1.0",
+   "downloadUrl": "https://github.com/woojundev/1peek/releases/latest",
+   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+   "image": "https://1peek.woojun.dev/og.png",
+   "screenshot": "https://1peek.woojun.dev/assets/window-light.webp",
+   "inLanguage": "ko",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+   },
+   "author": {
+    "@type": "Person",
+    "name": "장우준",
+    "url": "https://woojun.dev",
+    "sameAs": [
+     "https://github.com/woojundev"
+    ]
+   },
+   "sameAs": [
+    "https://github.com/woojundev/1peek"
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://1peek.woojun.dev/#faq",
+   "inLanguage": "ko",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "카카오톡 1이 정말 사라지지 않나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. 1Peek은 Mac에 저장된 카카오톡 데이터의 복사본만 읽으며 카카오톡 서버와 통신하지 않습니다. 카카오톡에서 채팅방을 열면 기존과 같이 1이 사라집니다."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "메시지를 읽은 사실을 상대방이 알 수 있나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "아니요. 카카오톡에 아무 정보도 전송하지 않으므로 상대방 화면에서도 1이 그대로 유지되며 읽음 표시가 전달되지 않습니다."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "상대방이 삭제한 메시지도 볼 수 있나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. 삭제되기 전에 Mac 카카오톡이 이미 수신한 메시지라면 원문이 그대로 남으며 '삭제된 메시지' 탭에 모아 볼 수 있습니다."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Mac에서만 사용할 수 있나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "macOS 13 이상과 로그인된 Mac 카카오톡이 필요합니다. Windows 버전은 준비 중입니다."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "무료로 사용할 수 있나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. AGPL-3.0 라이선스의 오픈소스 앱이며 누구나 GitHub에서 코드를 확인할 수 있습니다."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "대화 내용이 외부로 전송되나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "아니요. 1Peek은 사진과 프로필 이미지를 불러오거나 GitHub에서 업데이트를 확인할 때만 네트워크를 사용합니다."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "전체 디스크 접근 권한이 필요한가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "아니요. 선택한 Data 폴더에만 접근합니다."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "카카오톡 업데이트 후 열리지 않으면 어떻게 하나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "카카오톡 새 버전에 맞춰 1Peek 업데이트가 필요할 수 있습니다. 설정 › 고급 › 업데이트 확인에서 최신 버전을 확인합니다."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "1Peek에서 메시지를 보낼 수 있나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "아니요, 읽기만 가능하며 답장은 카카오톡에서 보내시면 됩니다."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <header class="container nav">
@@ -112,9 +240,14 @@
     <section class="container faq" id="faq">
       <h2>자주 묻는 질문</h2>
       <div>
-        <details open><summary>1이 정말 유지되나요?</summary><p>네. 1Peek은 Mac에 저장된 카카오톡 데이터의 복사본만 읽으며 카카오톡 서버와 통신하지 않습니다. 카카오톡에서 채팅방을 열면 기존과 같이 1이 사라집니다.</p></details>
+        <details open><summary>카카오톡 1이 정말 사라지지 않나요?</summary><p>네. 1Peek은 Mac에 저장된 카카오톡 데이터의 복사본만 읽으며 카카오톡 서버와 통신하지 않습니다. 카카오톡에서 채팅방을 열면 기존과 같이 1이 사라집니다.</p></details>
+        <details><summary>메시지를 읽은 사실을 상대방이 알 수 있나요?</summary><p>아니요. 카카오톡에 아무 정보도 전송하지 않으므로 상대방 화면에서도 1이 그대로 유지되며 읽음 표시가 전달되지 않습니다.</p></details>
+        <details><summary>상대방이 삭제한 메시지도 볼 수 있나요?</summary><p>네. 삭제되기 전에 Mac 카카오톡이 이미 수신한 메시지라면 원문이 그대로 남으며 '삭제된 메시지' 탭에 모아 볼 수 있습니다.</p></details>
+        <details><summary>Mac에서만 사용할 수 있나요?</summary><p>macOS 13 이상과 로그인된 Mac 카카오톡이 필요합니다. Windows 버전은 준비 중입니다.</p></details>
+        <details><summary>무료로 사용할 수 있나요?</summary><p>네. AGPL-3.0 라이선스의 오픈소스 앱이며 누구나 GitHub에서 코드를 확인할 수 있습니다.</p></details>
         <details><summary>대화 내용이 외부로 전송되나요?</summary><p>아니요. 1Peek은 사진과 프로필 이미지를 불러오거나 GitHub에서 업데이트를 확인할 때만 네트워크를 사용합니다.</p></details>
         <details><summary>전체 디스크 접근 권한이 필요한가요?</summary><p>아니요. 선택한 Data 폴더에만 접근합니다.</p></details>
+        <details><summary>카카오톡 업데이트 후 열리지 않으면 어떻게 하나요?</summary><p>카카오톡 새 버전에 맞춰 1Peek 업데이트가 필요할 수 있습니다. 설정 › 고급 › 업데이트 확인에서 최신 버전을 확인합니다.</p></details>
         <details><summary>1Peek에서 메시지를 보낼 수 있나요?</summary><p>아니요, 읽기만 가능하며 답장은 카카오톡에서 보내시면 됩니다.</p></details>
       </div>
     </section>
