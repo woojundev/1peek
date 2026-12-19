@@ -480,6 +480,9 @@ async fn open_settings(app: AppHandle) -> Res<()> {
         .hidden_title(true)
         // Button centre = y − 2 = 16, the 32 px title line's centre.
         .traffic_light_position(tauri::LogicalPosition::new(14.0, 18.0));
+    // Windows: our own title band and buttons (`WindowControls.svelte`), like the main window.
+    #[cfg(windows)]
+    let b = b.decorations(false).shadow(true);
     b.build().map(|_| ()).map_err(err)
 }
 

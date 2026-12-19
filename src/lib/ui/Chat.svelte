@@ -196,7 +196,7 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 10px;
-		padding: calc(var(--tl-center) - 14px) 24px 0;
+		padding: calc(var(--tl-center) - 14px) calc(24px + var(--wc-width)) 0 24px;
 		border-bottom: 1px solid var(--line);
 		white-space: nowrap;
 	}

@@ -6,7 +6,8 @@
 	import * as api from '$lib/api';
 	import { roomTitle } from '$lib/format';
 	import { fade } from '$lib/motion';
-	import { os } from '$lib/platform';
+	import { isWindows, os } from '$lib/platform';
+	import WindowControls from '$lib/ui/WindowControls.svelte';
 	import { prefs, save } from '$lib/settings.svelte';
 	import type { AppInfo, Appearance, Room, Settings, UpdateStatus } from '$lib/types';
 
@@ -135,6 +136,7 @@
 
 {#snippet value(text: string)}<span class="val">{text}</span>{/snippet}
 
+{#if isWindows && api.inTauri}<WindowControls closeOnly />{/if}
 <div class="win" bind:offsetHeight={height}>
 	<div class="title" data-tauri-drag-region="deep">{TABS.find((t) => t.id === tab)?.label}</div>
 	<nav class="bar" data-tauri-drag-region="deep">

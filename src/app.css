@@ -1,7 +1,9 @@
 /* Title band (DESIGN §2): both panes share one 52 px band; its controls sit on the traffic-light centre line.
    trafficLightPosition {x:18, y:22} puts the 14 px buttons' centre 20 px from the top (AppKit keeps them 9 px above
    the titlebar container's bottom, container = 14 + y). If that position changes, change --tl-center with it. */
-:root { --band: 52px; --tl-center: 26px; }
+:root { --band: 52px; --tl-center: 26px; --wc-width: 0px; }
+/* Windows: minimize / maximize / close (WindowControls.svelte) take the band's top-right corner. */
+:root.win { --wc-width: 138px; }
 
 /* Windows has no system font with the weights used here; bundled NanumSquare Neo (OFL) stands in.
    The Mac never reaches it (-apple-system comes first), so it is never loaded there. */

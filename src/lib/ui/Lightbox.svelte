@@ -274,7 +274,7 @@
 	}
 	.tools {
 		position: absolute;
-		right: 12px;
+		right: calc(12px + var(--wc-width));
 		top: calc(var(--tl-center) - 14px);
 		display: flex;
 		align-items: center;

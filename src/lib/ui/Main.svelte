@@ -7,6 +7,7 @@
 	import TabBar from './TabBar.svelte';
 	import { editMenu, popup } from './menu';
 	import * as api from '$lib/api';
+	import { isWindows } from '$lib/platform';
 	import { prefs } from '$lib/settings.svelte';
 	import type { Room, SearchHit } from '$lib/types';
 
@@ -138,6 +139,8 @@
 <div class={['app', { arrive }]}>
 	<section class="list">
 		<div class="top" data-tauri-drag-region="deep">
+			<!-- Windows: the app's name where the Mac has its window buttons -->
+			{#if isWindows}<span class="brand"><img src="/icon.png" alt="" draggable="false" />1Peek</span>{/if}
 			<RefreshButton label={updatedLabel} onrefresh={api.refresh} />
 		</div>
 		<TabBar {tabs} active={hits ? null : tab} onpick={pickTab} />
@@ -184,6 +187,21 @@
 		align-items: flex-start;
 		justify-content: flex-end;
 		padding: calc(var(--tl-center) - 13px) 10px 0;
+	}
+	.brand {
+		margin-right: auto;
+		height: 26px;
+		padding-left: 8px;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 13px;
+		font-weight: 600;
+		pointer-events: none;
+	}
+	.brand img {
+		width: 18px;
+		height: 18px;
 	}
 	.list > :global(.tabs) {
 		margin-top: 8px;

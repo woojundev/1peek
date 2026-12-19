@@ -47,6 +47,8 @@
   --lightbox-nav-hover: rgba(64,64,74,.86);
   --lightbox-ctl-hover: rgba(255,255,255,.14);
   --lightbox-ctl-press: rgba(255,255,255,.22);
+  --caption-close: #C42B1C;               /* Windows title bar close button hover (system red, both modes) */
+  --caption-close-text: var(--n-0);
   --btn-2:        var(--n-50);             /* secondary (gray) button */
   --btn-2-hover:  var(--n-100);
   --btn-2-press:  var(--n-200);
