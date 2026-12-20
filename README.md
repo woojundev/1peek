@@ -5,13 +5,13 @@
   <p>
     <a href="https://github.com/woojundev/1peek/releases/latest"><b>macOS 다운로드</b></a>
     &nbsp;·&nbsp;
-    <a href="https://github.com/woojundev/1peek/releases/latest/download/1Peek-setup.exe"><b>Windows 다운로드</b></a>
+    <a href="https://github.com/woojundev/1peek/releases/latest/download/1Peek-setup.exe"><b>Windows 다운로드 (베타)</b></a>
     &nbsp;·&nbsp;
     <a href="#homebrew">Homebrew</a>
     &nbsp;·&nbsp;
     <a href="#자주-묻는-질문">자주 묻는 질문</a>
   </p>
-  <p><sub>macOS 13 이상 · Windows 10 이상 (64비트)</sub></p>
+  <p><sub>macOS 13 이상 · Windows 10 이상 (64비트, 베타)</sub></p>
   <br>
 </div>
 
@@ -53,7 +53,9 @@ brew trust woojundev/tap
 brew install --cask 1peek
 ```
 
-### Windows
+### Windows (베타)
+
+Windows 버전은 베타로 제공됩니다. Mac 버전에 비해 일부 제한 사항이 있으므로(아래 FAQ 참고), 두 환경을 모두 사용하실 수 있다면 Mac 버전을 권장합니다.
 
 Releases에서 1Peek-setup.exe를 받아 실행합니다. 관리자 권한 없이 현재 사용자에게만 설치됩니다.
 
