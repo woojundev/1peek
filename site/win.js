@@ -10,6 +10,7 @@ function guide(href) {
     dlg.setAttribute('aria-labelledby', 'wg-title');
     dlg.innerHTML = `<div class="wg-panel">
   <div class="wg-head"><h2 id="wg-title" tabindex="-1" autofocus>Windows 설치 안내</h2><button class="wg-x" type="button" aria-label="닫기"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
+  <div class="wg-body">
   <ol class="wg-steps">
     <li><span class="wg-n">1</span><div><p>다운로드한 1Peek-setup.exe 파일을 실행합니다.</p></div></li>
     <li><span class="wg-n">2</span><div><p>'Windows의 PC 보호' 창이 나타나면 '추가 정보'를 누른 뒤 '실행'을 클릭합니다.</p>
@@ -21,6 +22,7 @@ function guide(href) {
     <li><span class="wg-n">3</span><div><p>Windows용 카카오톡에 로그인한 상태에서 1Peek을 실행합니다. (최초 1회 카카오톡에서 키를 불러옵니다.)</p></div></li>
   </ol>
   <p class="wg-beta">Windows 버전은 베타로 제공되며, Mac 버전에 비해 일부 기능 제한이 있습니다. <a href="${README}">자세히 보기</a></p>
+  </div>
   <div class="wg-foot"><p>다운로드가 시작되지 않나요? <a class="wg-retry" download>다시 다운로드</a></p><button class="wg-ok" type="button">확인</button></div>
 </div>`;
     const close = () => dlg.close();
