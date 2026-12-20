@@ -3,7 +3,13 @@ name: check
 on:
   push:
     branches: [main]
+    paths-ignore: ['site/**', 'packaging/**', '**.md']
   pull_request:
+    paths-ignore: ['site/**', 'packaging/**', '**.md']
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
