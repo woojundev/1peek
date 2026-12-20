@@ -151,8 +151,9 @@ impl Snapshot {
 
     /// KakaoTalk for Windows: copies the account's databases, loads them into memory in the Mac
     /// layout and deletes the copies (`tmp_dir` must be empty and private).
-    pub fn open_win(acc: &crate::WinAccount, tmp_dir: &Path) -> Result<Snapshot> {
-        crate::win::open(acc, tmp_dir)
+    /// `keep` is a file in the app's own data folder for originals of recently deleted messages.
+    pub fn open_win(acc: &crate::WinAccount, tmp_dir: &Path, keep: &Path) -> Result<Snapshot> {
+        crate::win::open(acc, tmp_dir, keep)
     }
 
     pub(crate) fn in_memory(conn: Connection, me: i64) -> Snapshot {

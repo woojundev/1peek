@@ -28,7 +28,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(&tmp)?;
     for _ in 0..2 {
         let t = Instant::now();
-        let snap = Snapshot::open_win(&acc, &tmp)?;
+        let snap = Snapshot::open_win(
+            &acc,
+            &tmp,
+            &std::env::temp_dir().join("peek-probe-originals"),
+        )?;
         println!("snapshot open {:.0} ms", t.elapsed().as_secs_f64() * 1000.0);
         let rooms = snap.rooms()?;
         let unread: u32 = rooms.iter().map(|r| r.unread).sum();

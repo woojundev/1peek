@@ -194,11 +194,15 @@ fn now() -> i64 {
 }
 
 fn snap(f: &Fixture) -> Snapshot {
+    snap_keep(f, &f.root.join("originals"))
+}
+
+fn snap_keep(f: &Fixture, keep: &Path) -> Snapshot {
     let dir = f
         .tmp
         .join(format!("{}", now() as u128 * 1000 + rand_u16() as u128));
     std::fs::create_dir_all(&dir).unwrap();
-    let s = Snapshot::open_win(&f.acc, &dir).unwrap();
+    let s = Snapshot::open_win(&f.acc, &dir, keep).unwrap();
     // Copies are deleted right after loading.
     assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0);
     s
@@ -304,6 +308,33 @@ fn original_kept_after_wal_is_gone() {
     assert_eq!((m[0].text.as_str(), m[0].deleted), ("before", true));
 }
 
+#[test]
+fn original_kept_across_restarts() {
+    let f = fixture("restart", &[1, 2, 3, 5]);
+    let _keep = base(&f);
+    let t = now();
+    let chat = db(&f, "chat_data\\chatLogs_1.edb", CHAT_LOGS);
+    chat.execute(
+        "INSERT INTO chatLogs VALUES (80, 200, 1, ?1, 'persisted', '{}', 0, 0)",
+        [t],
+    )
+    .unwrap();
+    let a = f.root.join("originals");
+    drop(snap_keep(&f, &a));
+    // A fresh run: another path loads only what the file holds.
+    let b = f.root.join("restarted");
+    std::fs::copy(&a, &b).unwrap();
+    let bytes = std::fs::read(&b).unwrap();
+    assert!(!bytes.windows(9).any(|w| w == b"persisted"));
+    chat.execute_batch(
+        "UPDATE chatLogs SET type = 16385, message = 'CIPHER', is_encrypt_delete_msg = 1 WHERE logId = 80;
+         PRAGMA wal_checkpoint(TRUNCATE);",
+    )
+    .unwrap();
+    let m = snap_keep(&f, &b).messages(1, None, 10).unwrap();
+    assert_eq!((m[0].text.as_str(), m[0].deleted), ("persisted", true));
+}
+
 fn wal(dir: &Path, chat: i64) -> PathBuf {
     dir.join(format!("chat_data/chatLogs_{chat}.edb-wal"))
 }
@@ -313,5 +344,5 @@ fn wrong_recipe_is_rejected() {
     let mut f = fixture("wrong", &[]);
     f.acc.recipe[0] ^= 1;
     assert!(verify_win(&f.acc).is_err());
-    assert!(Snapshot::open_win(&f.acc, &f.tmp).is_err());
+    assert!(Snapshot::open_win(&f.acc, &f.tmp, &f.root.join("originals")).is_err());
 }

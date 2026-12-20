@@ -427,17 +427,74 @@ const KEEP_SECS: i64 = 7 * 86400;
 
 type Original = (Option<String>, Option<String>, i64);
 
-/// Text and attachment of recent messages seen in earlier snapshots (memory only), so a message
-/// deleted later can still be shown, and deleted rows whose original was looked for in vain.
-#[derive(Default)]
+/// Text and attachment of recent messages seen in earlier snapshots, so a message deleted later
+/// can still be shown, and deleted rows whose original was looked for in vain. Originals are also
+/// kept in `file` (SQLCipher, key derived from the recipe) so they survive restarts.
 struct Seen {
+    path: PathBuf,
+    file: Connection,
     originals: HashMap<(i64, i64), Original>,
     lost: HashSet<(i64, i64)>,
 }
 
 static SEEN: Mutex<Option<Seen>> = Mutex::new(None);
 
-pub(crate) fn open(acc: &WinAccount, tmp_dir: &Path) -> Result<Snapshot> {
+impl Seen {
+    /// Opens (or starts over) the originals file; a file of another account is replaced.
+    fn load(path: &Path, recipe: &[u8; 32]) -> Result<Seen> {
+        let mut mac = <Hmac<Sha256> as KeyInit>::new_from_slice(recipe).expect("any key length");
+        mac.update(b"1peek-originals");
+        let hex: String = mac
+            .finalize()
+            .into_bytes()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        let open = || -> Result<Connection> {
+            let c = Connection::open(path)?;
+            c.pragma_update(None, "key", format!("x'{hex}'"))?;
+            c.execute_batch(
+                "CREATE TABLE IF NOT EXISTS original (chatId INTEGER, logId INTEGER, message TEXT,
+                   attachment TEXT, sentAt INTEGER, PRIMARY KEY (chatId, logId)) WITHOUT ROWID;",
+            )?;
+            Ok(c)
+        };
+        let file = match open() {
+            Ok(c) => c,
+            Err(_) => {
+                let _ = std::fs::remove_file(path);
+                open()?
+            }
+        };
+        let originals = file
+            .prepare("SELECT chatId, logId, message, attachment, sentAt FROM original")?
+            .query_map([], |r| {
+                Ok(((r.get(0)?, r.get(1)?), (r.get(2)?, r.get(3)?, r.get(4)?)))
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(Seen {
+            path: path.to_owned(),
+            file,
+            originals,
+            lost: HashSet::new(),
+        })
+    }
+
+    /// Remembers an original in memory and in the file.
+    fn keep(&mut self, k: (i64, i64), v: Original) -> Result<()> {
+        if self.originals.get(&k) != Some(&v) {
+            self.file.execute(
+                "INSERT OR REPLACE INTO original VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![k.0, k.1, v.0, v.1, v.2],
+            )?;
+            self.originals.insert(k, v);
+        }
+        Ok(())
+    }
+}
+
+/// `keep` is where originals of recent messages are stored between runs (1Peek's own data folder).
+pub(crate) fn open(acc: &WinAccount, tmp_dir: &Path, keep: &Path) -> Result<Snapshot> {
     let keys = file_keys(acc)?;
     let conn = Connection::open_with_flags(
         ":memory:",
@@ -485,8 +542,34 @@ pub(crate) fn open(acc: &WinAccount, tmp_dir: &Path) -> Result<Snapshot> {
         r => r?,
     }
 
-    let mut seen = SEEN.lock().unwrap();
-    let seen = seen.get_or_insert_default();
+    let mut guard = SEEN.lock().unwrap();
+    if guard.as_ref().is_none_or(|s| s.path != keep) {
+        *guard = Some(Seen::load(keep, &acc.recipe)?);
+    }
+    let seen = guard.as_mut().expect("loaded above");
+    seen.file.execute_batch("BEGIN")?;
+    let r = merge_chats(&conn, &mut scratch, seen, &keys, acc);
+    seen.file
+        .execute_batch(if r.is_ok() { "COMMIT" } else { "ROLLBACK" })?;
+    r?;
+    drop(guard);
+    // Deleted rows whose original never reached this PC hold ciphertext.
+    conn.execute_batch(
+        "UPDATE NTChatMessage SET message = NULL, attachment = NULL WHERE encDeleted = 1;",
+    )?;
+    conn.execute_batch(INDEXES)?;
+    conn.execute_batch("PRAGMA query_only = 1;")?;
+    Ok(Snapshot::in_memory(conn, me))
+}
+
+/// Copies every room's messages into `NTChatMessage`, restoring and remembering originals.
+fn merge_chats(
+    conn: &Connection,
+    scratch: &mut Scratch,
+    seen: &mut Seen,
+    keys: &HashMap<String, [u8; 32]>,
+    acc: &WinAccount,
+) -> Result<()> {
     let mut chats: Vec<(&String, i64)> = keys
         .keys()
         .filter_map(|rel| {
@@ -511,16 +594,9 @@ pub(crate) fn open(acc: &WinAccount, tmp_dir: &Path) -> Result<Snapshot> {
         );
         scratch.done("src", &p);
         r?;
-        restore_deleted(&mut scratch, seen, chat_id, &db, &wal, key)?;
+        restore_deleted(scratch, seen, chat_id, &db, &wal, key)?;
     }
-    remember(&conn, seen)?;
-    // Deleted rows whose original never reached this PC hold ciphertext.
-    conn.execute_batch(
-        "UPDATE NTChatMessage SET message = NULL, attachment = NULL WHERE encDeleted = 1;",
-    )?;
-    conn.execute_batch(INDEXES)?;
-    conn.execute_batch("PRAGMA query_only = 1;")?;
-    Ok(Snapshot::in_memory(conn, me))
+    remember(conn, seen)
 }
 
 /// Fills `NTChatRoom`; returns my user id (the memo room's member, else the most common member).
@@ -605,7 +681,7 @@ fn load_rooms(c: &Connection) -> Result<i64> {
     Ok(me)
 }
 
-/// Keeps recent originals in memory and forgets old ones.
+/// Keeps recent originals and forgets old ones.
 fn remember(conn: &Connection, seen: &mut Seen) -> Result<()> {
     let since = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
@@ -613,6 +689,8 @@ fn remember(conn: &Connection, seen: &mut Seen) -> Result<()> {
         .unwrap_or(0)
         - KEEP_SECS;
     seen.originals.retain(|_, v| v.2 >= since);
+    seen.file
+        .execute("DELETE FROM original WHERE sentAt < ?1", [since])?;
     let mut stmt = conn.prepare(&format!(
         "SELECT chatId, logId, message, attachment, sentAt FROM NTChatMessage
          WHERE sentAt >= ?1 AND encDeleted = 0 AND type > 0 AND type < {DELETED}"
@@ -621,7 +699,7 @@ fn remember(conn: &Connection, seen: &mut Seen) -> Result<()> {
         Ok(((r.get(0)?, r.get(1)?), (r.get(2)?, r.get(3)?, r.get(4)?)))
     })? {
         let (k, v) = r?;
-        seen.originals.insert(k, v);
+        seen.keep(k, v)?;
     }
     Ok(())
 }
@@ -731,7 +809,7 @@ fn restore_deleted(
                     params![chat_id, id],
                     |r| r.get(0),
                 )?;
-                seen.originals.insert((chat_id, id), (m, a, sent));
+                seen.keep((chat_id, id), (m, a, sent))?;
             }
             None => {
                 seen.lost.insert((chat_id, id));
@@ -1008,6 +1086,18 @@ mod tests {
         let mut bad = wrapped.clone();
         bad[5] ^= 1;
         assert!(unwrap_key(&kek, &bad).is_none());
+    }
+
+    #[test]
+    fn originals_file_of_another_account_starts_over() {
+        let p = std::env::temp_dir().join(format!("peek-seen-{}", std::process::id()));
+        let _ = std::fs::remove_file(&p);
+        let mut a = Seen::load(&p, &[1; 32]).unwrap();
+        a.keep((1, 2), (Some("x".into()), None, 3)).unwrap();
+        drop(a);
+        assert_eq!(Seen::load(&p, &[1; 32]).unwrap().originals.len(), 1);
+        assert!(Seen::load(&p, &[2; 32]).unwrap().originals.is_empty());
+        let _ = std::fs::remove_file(&p);
     }
 
     fn hex(s: &str) -> Vec<u8> {

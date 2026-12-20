@@ -104,7 +104,8 @@ fn reopen(st: &AppState) -> Res<()> {
         .as_nanos();
     let dir = st.tmp_dir.join(nanos.to_string());
     std::fs::create_dir_all(&dir).map_err(err)?;
-    let mut snap = kakao::open(&st.data_dir, acc, &dir).map_err(|e| code(&e))?;
+    let keep = st.account_file.with_file_name("originals");
+    let mut snap = kakao::open(&st.data_dir, acc, &dir, &keep).map_err(|e| code(&e))?;
     snap.set_hide_business(st.settings.lock().unwrap().hide_business);
     let old = st.snapshot.lock().unwrap().replace(snap);
     drop(old);

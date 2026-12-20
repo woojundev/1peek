@@ -66,7 +66,12 @@ mod mac {
         vec![db, wal]
     }
 
-    pub fn open(data_dir: &Path, acc: &Account, dir: &Path) -> peek_core::Result<Snapshot> {
+    pub fn open(
+        data_dir: &Path,
+        acc: &Account,
+        dir: &Path,
+        _: &Path,
+    ) -> peek_core::Result<Snapshot> {
         Snapshot::open(data_dir, acc, dir)
     }
 
@@ -204,8 +209,9 @@ mod win {
         peek_core::sources(acc)
     }
 
-    pub fn open(_: &Path, acc: &Account, dir: &Path) -> peek_core::Result<Snapshot> {
-        Snapshot::open_win(acc, dir)
+    /// `keep`: encrypted originals of recent messages, so deleted ones still show after a restart.
+    pub fn open(_: &Path, acc: &Account, dir: &Path, keep: &Path) -> peek_core::Result<Snapshot> {
+        Snapshot::open_win(acc, dir, keep)
     }
 
     fn dpapi(data: &[u8], protect: bool) -> Option<Vec<u8>> {
