@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1Peek: 개인정보 처리방침</title>
+<meta name="description" content="1Peek이 읽는 데이터, 컴퓨터에 저장하는 정보, 네트워크 요청 내역, 그리고 데이터 삭제 방법을 안내합니다.">
+<link rel="canonical" href="https://1peek.jundev.me/policy/privacy/">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/guide/guide.css">
+</head>
+<body>
+<header class="container nav">
+  <a class="brand" href="/" aria-label="1Peek 처음으로"><img src="/assets/icon.webp" width="30" height="30" alt="">1Peek</a>
+  <ul>
+    <li><a href="/guide/">가이드</a></li>
+    <li><a href="/#faq">자주 묻는 질문</a></li>
+    <li><a href="https://github.com/woojundev/1peek">GitHub</a></li>
+  </ul>
+</header>
+
+<main class="container policy">
+<div class="mast">
+  <h1>개인정보 처리방침</h1>
+  <time datetime="2026-12-20">시행일: 2026년 12월 20일</time>
+</div>
+<article class="prose">
+<p>1Peek은 사용자의 컴퓨터에서만 동작합니다. 개발자는 별도의 서버를 운영하지 않으며, 개인정보나 대화 내용을 수집하거나 전송받지 않습니다.</p>
+
+<h2 id="read">1Peek이 읽는 데이터</h2>
+<p>1Peek은 이 컴퓨터에 저장된 카카오톡 데이터만 복사본으로 읽습니다. 카카오톡 원본 파일은 수정하지 않으며, 복사본은 읽은 직후 삭제합니다.</p>
+<p>Windows에서는 처음 연결할 때 실행 중인 카카오톡에서 데이터베이스 키를 한 번만 읽습니다. 이때 관리자 권한이 아닌 일반 사용자 권한을 사용하며, 카카오톡을 변경하지 않습니다.</p>
+
+<h2 id="stored">컴퓨터에 저장되는 정보</h2>
+<p>1Peek은 이 컴퓨터의 전용 폴더에 아래 정보만 저장합니다. 이 정보는 외부로 전송되지 않습니다.</p>
+<ul>
+<li>계정 연결 정보: Mac에서는 카카오톡 계정 번호, Windows에서는 Windows 계정(DPAPI)으로 암호화된 데이터베이스 키</li>
+<li>앱 설정 (화면 테마, 알림, 잠금 등)</li>
+<li>화면에 표시된 사진 및 프로필 이미지 캐시 (설정 › 개인정보에서 비울 수 있습니다)</li>
+<li>Windows 전용: 삭제된 메시지를 확인할 수 있도록 최근 7일간 수신한 메시지 원문을 암호화해 저장하며, 7일이 지나면 자동으로 삭제합니다.</li>
+</ul>
+
+<h2 id="network">네트워크 요청</h2>
+<p>1Peek은 아래의 경우에만 네트워크를 사용합니다.</p>
+<ul>
+<li>사진과 프로필 이미지를 표시할 때 카카오톡 이미지 서버에서 불러오기</li>
+<li>GitHub에서 1Peek 업데이트 확인 및 다운로드 (설정에서 끌 수 있습니다)</li>
+</ul>
+<p>대화 내용과 계정 정보는 외부로 전송하지 않습니다. 사용 통계 수집, 광고, 오류 보고 기능도 없습니다.</p>
+
+<h2 id="delete">데이터 삭제 방법</h2>
+<p>1Peek을 삭제한 뒤 아래 폴더를 지우면 1Peek이 저장한 모든 데이터가 삭제됩니다. 카카오톡 원본 데이터에는 영향을 주지 않습니다.</p>
+<h3>Mac</h3>
+<ul>
+<li><code>~/Library/Application Support/dev.woojun.onepeek</code></li>
+<li><code>~/Library/Caches/dev.woojun.onepeek</code></li>
+<li><code>~/Library/WebKit/dev.woojun.onepeek</code></li>
+</ul>
+<h3>Windows</h3>
+<ul>
+<li><code>%APPDATA%\dev.woojun.onepeek</code></li>
+<li><code>%LOCALAPPDATA%\dev.woojun.onepeek</code></li>
+</ul>
+
+<h2 id="contact">방침 변경 및 문의</h2>
+<p>방침이 변경되면 새로운 시행일과 함께 이 페이지에 안내합니다. 궁금한 점은 <a href="https://github.com/woojundev/1peek/issues">GitHub Issues</a>에 남겨 주세요.</p>
+</article>
+</main>
+
+<footer class="container foot">
+  <div class="row">
+    <a class="brand" href="/" aria-label="1Peek 처음으로"><img src="/assets/icon.webp" width="22" height="22" alt="">1Peek</a>
+    <a href="https://github.com/woojundev/1peek">GitHub</a>
+    <a href="/policy/privacy/">개인정보 처리방침</a>
+    <a href="https://woojun.dev">woojun.dev</a>
+  </div>
+  <p>1Peek은 AGPL-3.0 라이선스로 배포됩니다. 이름과 아이콘은 제외됩니다.</p>
+  <p>1Peek은 주식회사 카카오와 무관한 독립 프로젝트입니다. 카카오톡은 주식회사 카카오의 상표입니다.</p>
+</footer>
+</body>
+</html>
