@@ -41,3 +41,29 @@ document.querySelectorAll('a[data-win]').forEach((a) =>
     if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) guide(a.href);
   }),
 );
+
+// Split download button: the chevron opens a menu to switch to the other system.
+document.querySelectorAll('.dl').forEach((dl) => {
+  const more = dl.querySelector('.dl-more');
+  const menu = dl.querySelector('.dl-menu');
+  const open = (on) => {
+    menu.hidden = !on;
+    more.setAttribute('aria-expanded', on);
+    if (!on) return;
+    const win = document.documentElement.classList.contains('os-win');
+    menu.querySelectorAll('[data-os]').forEach((b) => b.setAttribute('aria-checked', (b.dataset.os === 'win') === win));
+  };
+  more.addEventListener('click', (e) => {
+    e.stopPropagation();
+    open(menu.hidden);
+  });
+  menu.querySelectorAll('[data-os]').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.documentElement.classList.toggle('os-win', b.dataset.os === 'win');
+      open(false);
+      more.focus();
+    }),
+  );
+  document.addEventListener('click', (e) => !dl.contains(e.target) && open(false));
+  dl.addEventListener('keydown', (e) => e.key === 'Escape' && (open(false), more.focus()));
+});
