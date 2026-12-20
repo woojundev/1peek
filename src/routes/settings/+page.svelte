@@ -25,6 +25,8 @@
 	];
 	const AWAY: Settings['lockAfterMinutes'][] = [1, 5, 15, 60];
 	const BG = '백그라운드에서 계속 실행';
+	// Windows starts it in the tray, without a window.
+	const LOGIN = os('로그인 시 1Peek 열기', 'PC 시작 시 1Peek 백그라운드 실행');
 	const LOCK = os('Touch ID로 잠금', 'Windows Hello로 잠금');
 	const QUIT = '1Peek 완전히 종료';
 	const AUTO = '자동 업데이트';
@@ -150,12 +152,12 @@
 			<div class="body" in:fade={{ duration: 160 }}>
 				{#if tab === 'general'}
 					<section class="g">
-						{#snippet login()}<Switch on={s.launchAtLogin} label="로그인 시 1Peek 열기" onchange={(v) => save({ launchAtLogin: v })} />{/snippet}
+						{#snippet login()}<Switch on={s.launchAtLogin} label={LOGIN} onchange={(v) => save({ launchAtLogin: v })} />{/snippet}
 						{#snippet bg()}
 							{#if s.runInBackground}<button class="pb" in:fade={{ duration: 160 }} onclick={api.quit}>{QUIT}</button>{/if}
 							<Switch on={s.runInBackground} label={BG} onchange={(v) => save({ runInBackground: v })} />
 						{/snippet}
-						{@render row('로그인 시 1Peek 열기', login)}
+						{@render row(LOGIN, login)}
 						{@render row(BG, bg)}
 					</section>
 					<section class="g">

@@ -376,6 +376,8 @@ fn close_or_hide(app: &AppHandle, leave_dock: bool) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.hide();
     }
+    #[cfg(windows)]
+    tray_hint(app);
     if !leave_dock {
         return;
     }
@@ -615,6 +617,24 @@ fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     Ok(menu)
 }
 
+/// The first time the window is closed into the tray, says where 1Peek went (once, ever).
+#[cfg(windows)]
+fn tray_hint(app: &AppHandle) {
+    let Ok(dir) = app.path().app_data_dir() else {
+        return;
+    };
+    let mark = dir.join("tray-hint");
+    if mark.exists() || std::fs::write(&mark, b"").is_err() {
+        return;
+    }
+    let _ = app
+        .notification()
+        .builder()
+        .title("1Peek이 백그라운드에서 실행 중이에요")
+        .body("새 메시지와 삭제된 메시지를 계속 기록해요. 작업 표시줄 오른쪽 아래 트레이 아이콘에서 다시 열 수 있어요.")
+        .show();
+}
+
 /// Windows has no app menu: the tray icon opens the window, and its menu has Settings and Quit.
 #[cfg(windows)]
 fn tray(app: &AppHandle) -> tauri::Result<()> {
@@ -647,6 +667,17 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
     b.build(app).map(|_| ())
 }
 
+/// Windows: the sign-in launch starts in the tray (`--hidden`); the Mac opens the window.
+fn autostart<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    let b = tauri_plugin_autostart::Builder::new();
+    #[cfg(windows)]
+    let b = b.args([HIDDEN]);
+    b.build()
+}
+
+#[cfg(windows)]
+const HIDDEN: &str = "--hidden";
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
@@ -658,7 +689,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(autostart())
         .plugin(tauri_plugin_updater::Builder::new().build());
     #[cfg(target_os = "macos")]
     let builder = builder.menu(app_menu);
@@ -687,7 +718,25 @@ pub fn run() {
             let _ = std::fs::remove_dir_all(&tmp_dir);
             std::fs::create_dir_all(&tmp_dir)?;
             let settings_file = data.join("settings.json");
+            // First run on Windows: the default sign-in launch is registered right away.
+            #[cfg(windows)]
+            if !settings_file.exists() {
+                let s = Settings::default();
+                if s.launch_at_login {
+                    let _ = app.autolaunch().enable();
+                }
+                let _ = s.save(&settings_file);
+            }
             let settings = Settings::load(&settings_file);
+            // The main window starts hidden on Windows (tauri.windows.conf.json); show it unless
+            // this is the sign-in launch.
+            #[cfg(windows)]
+            if !std::env::args().any(|a| a == HIDDEN)
+                && let Some(w) = app.get_webview_window("main")
+            {
+                w.show()?;
+                w.set_focus()?;
+            }
             app.manage(AppState {
                 data_dir: kakao::data_dir(),
                 account_file: data.join("account"),

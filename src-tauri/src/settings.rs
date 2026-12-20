@@ -33,9 +33,11 @@ pub struct Settings {
 }
 
 impl Default for Settings {
+    /// Windows starts at sign-in and keeps running in the tray: deleted messages are only caught
+    /// while 1Peek runs (see `peek_core` Windows snapshot).
     fn default() -> Self {
         Settings {
-            launch_at_login: false,
+            launch_at_login: cfg!(windows),
             appearance: Appearance::System,
             hide_business: true,
             show_deleted_tab: true,
@@ -46,7 +48,7 @@ impl Default for Settings {
             lock: false,
             lock_after_minutes: 15,
             auto_load_photos: true,
-            run_in_background: false,
+            run_in_background: cfg!(windows),
             auto_update: true,
         }
     }
@@ -112,14 +114,21 @@ mod tests {
         assert!(p(serde_json::json!({"nope": 1})).is_err());
         assert!(p(serde_json::json!({"lockAfterMinutes": 7})).is_err());
         assert!(p(serde_json::json!({"appearance": "blue"})).is_err());
-        assert!(!Settings::default().run_in_background);
+        assert_eq!(Settings::default().run_in_background, cfg!(windows));
+        let off = |v: Value| {
+            Settings {
+                run_in_background: false,
+                ..Settings::default()
+            }
+            .patched(v.as_object().unwrap().clone())
+        };
         assert!(
-            p(serde_json::json!({"notifyDeleted": true}))
+            off(serde_json::json!({"notifyDeleted": true}))
                 .unwrap()
                 .run_in_background
         );
         // Turning background off later keeps notifications as they are.
-        let on = p(serde_json::json!({"notifySilent": true})).unwrap();
+        let on = off(serde_json::json!({"notifySilent": true})).unwrap();
         let off = on
             .patched(
                 serde_json::json!({"runInBackground": false})
