@@ -225,10 +225,15 @@ html:has(.wg[open]) { overflow: hidden; }
 /* Downloads: the visitor's own system up front (html.os-win set in <head>); the chevron on the button
    switches to the other one. */
 html:not(.os-win) .for-win, html.os-win .for-mac, .brew[hidden] { display: none; }
-.dl { position: relative; display: inline-flex; }
-.dl > .btn:not(.dl-more) { border-start-end-radius: 0; border-end-end-radius: 0; }
-.dl-more { padding-inline: 12px; border-start-start-radius: 0; border-end-start-radius: 0; border-left: 1px solid color-mix(in srgb, var(--color-btn-text) 20%, transparent); }
-.dl-more svg { width: 16px; height: 16px; transition: transform var(--dur-micro) var(--ease-out); }
+/* One button: the coloured shape is the .dl box, the two parts inside are flat; a short hairline splits them. */
+.dl { position: relative; display: inline-flex; border-radius: var(--radius-m); background: var(--color-btn); }
+.dl > .btn { background: transparent; border: 0; border-radius: 0; margin: 0; }
+.dl > .btn:hover { background: color-mix(in srgb, var(--color-btn-text) 8%, transparent); }
+.dl > .btn:active { background: color-mix(in srgb, var(--color-btn-text) 14%, transparent); transform: none; }
+.dl > .btn:not(.dl-more) { border-start-start-radius: inherit; border-end-start-radius: inherit; padding-inline-end: var(--space-s); }
+.dl-more { position: relative; padding-inline: 0; width: 40px; justify-content: center; border-start-end-radius: inherit !important; border-end-end-radius: inherit !important; font: inherit; }
+.dl-more::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 1px; background: color-mix(in srgb, var(--color-btn-text) 22%, transparent); }
+.dl-more svg { width: 14px; height: 14px; opacity: .75; transition: transform var(--dur-micro) var(--ease-out); }
 .dl-more[aria-expanded="true"] svg { transform: rotate(180deg); }
 .dl-menu { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; min-width: 220px; padding: 6px; display: grid; gap: 2px; border-radius: var(--radius-m); background: var(--color-paper); box-shadow: 0 0 0 1px var(--color-line), 0 12px 32px -8px rgba(0, 0, 0, .2); text-align: left; }
 .dl-menu[hidden] { display: none; }
@@ -254,5 +259,5 @@ html:not(.os-win) .for-win, html.os-win .for-mac, .brew[hidden] { display: none;
 .policy .prose code { font-family: var(--font-mono); font-size: .86em; color: var(--color-ink); overflow-wrap: anywhere; }
 @media (max-width: 720px) { .policy { padding-top: var(--space-xl); } .policy .mast h1 { font-size: 26px; } }
 .card .dl { justify-self: stretch; margin-top: var(--space-2xs); }
-.card .dl .btn { margin-top: 0; }
+.card .dl .btn { margin-top: 0; min-height: 44px; }
 .card .dl > .btn:not(.dl-more) { flex: 1; }
