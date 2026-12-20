@@ -9,6 +9,8 @@ export interface Room {
 	unread: number;
 	lastSnippet: string;
 	lastSnippetKind: MsgKind;
+	/** The previewed message was deleted (snippet = original, or empty when unknown). */
+	lastDeleted: boolean;
 	lastAt: number;
 	avatars: string[];
 }

@@ -8,7 +8,6 @@
 	import { lockState, onLocked, openSettings, setupState } from '$lib/api';
 	import { fade } from '$lib/motion';
 	import { isWindows } from '$lib/platform';
-	import { inTauri } from '$lib/api';
 	import type { SetupState } from '$lib/types';
 
 	let setup = $state.raw<SetupState | null>(null);
@@ -50,7 +49,7 @@
 <!-- page root, outside every pane: the viewer must not be positioned by a transformed ancestor -->
 {#if locked === false}<Lightbox />{/if}
 
-{#if isWindows && inTauri}<WindowControls />{/if}
+{#if isWindows}<WindowControls />{/if}
 
 <!-- Windows has no app menu: Ctrl+, opens Settings like ⌘, on the Mac. -->
 <svelte:window onkeydown={(e) => isWindows && e.ctrlKey && e.key === ',' && openSettings()} />

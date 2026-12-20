@@ -38,6 +38,8 @@ pub struct Room {
     pub unread: u32,
     pub last_snippet: String,
     pub last_snippet_kind: MsgKind,
+    /// The previewed message was deleted (its snippet is the original, or empty when unknown).
+    pub last_deleted: bool,
     pub last_at: i64,
     pub avatars: Vec<String>,
 }

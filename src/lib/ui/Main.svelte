@@ -191,17 +191,18 @@
 	.brand {
 		margin-right: auto;
 		height: 26px;
-		padding-left: 8px;
+		padding-left: 6px;
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		font-size: 13px;
-		font-weight: 600;
+		gap: 9px;
+		font-size: 16px;
+		font-weight: 800;
+		letter-spacing: -0.01em;
 		pointer-events: none;
 	}
 	.brand img {
-		width: 18px;
-		height: 18px;
+		width: 26px;
+		height: 26px;
 	}
 	.list > :global(.tabs) {
 		margin-top: 8px;

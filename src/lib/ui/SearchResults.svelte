@@ -30,14 +30,14 @@
 <div class="rows">
 	{#each hits as h (h.message.logId)}
 		{@const m = h.message}
-		{@const p = parts(kindLabel(m.kind, m.text, m.fileName))}
+		{@const p = parts(kindLabel(m.kind, m.text, m.fileName, m.deleted))}
 		<button
 			class={['row', { on: m.logId === selected }]}
 			onclick={() => onpick(h)}
 			oncontextmenu={(e) =>
 				popup(e, [
 					{ text: L.showInChat, action: () => onpick(h) },
-					{ text: L.copyMessage, action: () => copyText(kindLabel(m.kind, m.text, m.fileName)) }
+					{ text: L.copyMessage, action: () => copyText(kindLabel(m.kind, m.text, m.fileName, m.deleted)) }
 				])}
 		>
 			<Avatar urls={h.room.avatars} size={46} group={h.room.kind === 'group'} />

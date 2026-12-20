@@ -27,8 +27,11 @@ export function formatListTime(sec: number) {
 	return d.getFullYear() === now.getFullYear() ? monthDayFmt.format(d) : fullDateFmt.format(d);
 }
 
+/** A deleted message whose original never reached this computer (Windows: deleted before login). */
+export const NO_ORIGINAL = '이 PC에 원본이 없어요';
+
 /** Short label for a message body; media kinds become a word instead of content. */
-export function kindLabel(kind: MsgKind, text: string, fileName: string | null): string {
+export function kindLabel(kind: MsgKind, text: string, fileName: string | null, deleted = false): string {
 	switch (kind) {
 		case 'photo':
 			return '사진';
@@ -41,7 +44,7 @@ export function kindLabel(kind: MsgKind, text: string, fileName: string | null):
 		case 'system':
 			return '';
 		default:
-			return text || '표시할 수 없는 메시지';
+			return text || (deleted ? NO_ORIGINAL : '표시할 수 없는 메시지');
 	}
 }
 

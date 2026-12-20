@@ -136,7 +136,7 @@
 
 {#snippet value(text: string)}<span class="val">{text}</span>{/snippet}
 
-{#if isWindows && api.inTauri}<WindowControls closeOnly />{/if}
+{#if isWindows}<WindowControls closeOnly />{/if}
 <div class="win" bind:offsetHeight={height}>
 	<div class="title" data-tauri-drag-region="deep">{TABS.find((t) => t.id === tab)?.label}</div>
 	<nav class="bar" data-tauri-drag-region="deep">

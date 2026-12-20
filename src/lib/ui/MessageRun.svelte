@@ -21,7 +21,7 @@
 		const items: Entry[] = href
 			? [{ text: L.openLink, action: () => (overlay.link = href) }, { text: L.copyLink, action: () => copyText(href) }, 'sep']
 			: [];
-		items.push({ text: L.copy, action: () => copyText(sel || kindLabel(m.kind, m.text, m.fileName)) });
+		items.push({ text: L.copy, action: () => copyText(sel || kindLabel(m.kind, m.text, m.fileName, m.deleted)) });
 		popup(e, items);
 	}
 	function openLink(e: MouseEvent, href: string) {
@@ -47,7 +47,7 @@
 				</div>
 			{:else}
 				<!-- prettier-ignore -->
-				<div class={['b', { media: isMedia(m.kind), gone: m.deleted, hl: m.logId === highlight }]} data-log-id={m.logId} role="none" oncontextmenu={(e) => bubbleMenu(e, m)}>{#if m.kind === 'reply' && m.replyTo}<span class="quote">{m.replyTo}</span>{/if}{#if isMedia(m.kind)}{kindLabel(m.kind, m.text, m.fileName)}{:else}{#each linkify(kindLabel(m.kind, m.text, m.fileName)) as p, j (j)}{#if p.href}<a href={p.href} draggable="false" onclick={(e) => openLink(e, p.href!)}>{p.text}</a>{:else}{p.text}{/if}{/each}{/if}</div>
+				<div class={['b', { media: isMedia(m.kind), gone: m.deleted, hl: m.logId === highlight }]} data-log-id={m.logId} role="none" oncontextmenu={(e) => bubbleMenu(e, m)}>{#if m.kind === 'reply' && m.replyTo}<span class="quote">{m.replyTo}</span>{/if}{#if isMedia(m.kind)}{kindLabel(m.kind, m.text, m.fileName, m.deleted)}{:else}{#each linkify(kindLabel(m.kind, m.text, m.fileName, m.deleted)) as p, j (j)}{#if p.href}<a href={p.href} draggable="false" onclick={(e) => openLink(e, p.href!)}>{p.text}</a>{:else}{p.text}{/if}{/each}{/if}</div>
 			{/if}
 			<div class="meta">
 				{#if unread(m)}<span class="one">{unread(m)}</span>{/if}

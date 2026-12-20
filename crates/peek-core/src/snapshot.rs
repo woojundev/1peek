@@ -500,6 +500,7 @@ impl Snapshot {
             unread: raw.unread.max(0) as u32,
             last_snippet,
             last_snippet_kind,
+            last_deleted: last.as_ref().is_some_and(|m| m.typ >= DELETED),
             last_at: last_sent.max(raw.updated_at),
             avatars,
         })

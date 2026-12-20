@@ -17,7 +17,7 @@
 		<div class="nm">
 			<span class={{ none: !room.title }}>{roomTitle(room)}</span>{#if room.memberCount > 0}<span class="n">{room.memberCount}</span>{/if}{#if room.kind === 'open'}<span class="tag">오픈</span>{/if}
 		</div>
-		<div class="pv">{kindLabel(room.lastSnippetKind, room.lastSnippet, room.lastSnippet)}</div>
+		<div class="pv">{room.lastDeleted && !room.lastSnippet ? '삭제된 메시지' : kindLabel(room.lastSnippetKind, room.lastSnippet, room.lastSnippet)}</div>
 	</div>
 	<div class="side">
 		<span class="tm">{formatListTime(room.lastAt)}</span>

@@ -96,6 +96,9 @@ fn alert(h: &SearchHit, title: &'static str, preview: bool) -> Alert {
     }
 }
 
+/// A deleted message whose original never reached this computer (Windows: deleted before login).
+const NO_ORIGINAL: &str = "이 PC에 원본이 없어요";
+
 /// Same words the message list uses for media.
 fn label(m: &Message) -> String {
     let text = m.text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -105,6 +108,7 @@ fn label(m: &Message) -> String {
         MsgKind::Emoticon => "이모티콘".into(),
         MsgKind::File => format!("파일: {}", m.file_name.as_deref().unwrap_or(&text)),
         MsgKind::System => String::new(),
+        _ if text.is_empty() && m.deleted => NO_ORIGINAL.into(),
         _ if text.is_empty() => "표시할 수 없는 메시지".into(),
         _ => text.chars().take(200).collect(),
     }
@@ -124,6 +128,7 @@ mod tests {
                 unread: 0,
                 last_snippet: String::new(),
                 last_snippet_kind: MsgKind::Text,
+                last_deleted: false,
                 last_at: 0,
                 avatars: vec![],
             },

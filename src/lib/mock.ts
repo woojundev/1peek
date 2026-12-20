@@ -277,7 +277,7 @@ for (const chatId of new Set(all.map((m) => m.chatId))) {
 	counted.forEach((m, i) => (m.unread = unreadByAge[chatId]?.[i] ?? (m.unreadByMe ? 1 : 0)));
 }
 
-const meta: Omit<Room, 'lastSnippet' | 'lastSnippetKind' | 'lastAt' | 'unread'>[] = [
+const meta: Omit<Room, 'lastSnippet' | 'lastSnippetKind' | 'lastDeleted' | 'lastAt' | 'unread'>[] = [
 	{ chatId: '1', kind: 'group', title: '대학 동기', memberCount: 10, avatars: ['mountain', 'latte', 'dog'].map(img) },
 	{ chatId: '2', kind: 'direct', title: '김서연', memberCount: 0, avatars: [img('blossom')] },
 	{ chatId: '4', kind: 'open', title: '디자인 시스템 스터디', memberCount: 38, avatars: [img('drawing')] },
@@ -309,6 +309,7 @@ function roomList(): Room[] {
 				unread: unreadOverride[r.chatId] ?? msgs.filter((m) => m.unreadByMe).length,
 				lastSnippet: !shown ? '' : shown.kind === 'file' ? (shown.fileName ?? '') : shown.text,
 				lastSnippetKind: shown?.kind ?? 'system',
+				lastDeleted: shown?.deleted ?? false,
 				lastAt: last.sentAt
 			};
 		})
