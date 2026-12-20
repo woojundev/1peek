@@ -152,9 +152,10 @@
 					></button
 				>{/if}
 			{#if sub}<div class="path" title={sub}>{sub}</div>{/if}
-			{#if help && helpOpen === label}<p class="help" in:fade={{ duration: 140 }}>{help}</p>{/if}
 		</div>
 		<div class="ctl">{@render ctl()}</div>
+		<!-- under the row, full width, so the label stays level with its control -->
+		{#if help && helpOpen === label}<p class="help" in:fade={{ duration: 140 }}>{help}</p>{/if}
 	</div>
 {/snippet}
 
@@ -381,6 +382,7 @@
 	}
 	.r {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 10px;
 		min-height: 44px;
@@ -402,8 +404,8 @@
 		place-items: center;
 		width: 20px;
 		height: 20px;
-		margin-left: 4px;
-		vertical-align: -5px;
+		margin: -2px 0 0 4px;
+		vertical-align: middle;
 		border-radius: 6px;
 		color: var(--text-3);
 	}
@@ -417,8 +419,9 @@
 		height: 15px;
 	}
 	.help {
-		margin-top: 6px;
-		max-width: 420px;
+		flex-basis: 100%;
+		margin: -4px 0 4px;
+		max-width: 460px;
 		font-size: 12px;
 		line-height: 1.5;
 		color: var(--text-2);
