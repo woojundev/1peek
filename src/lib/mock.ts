@@ -403,7 +403,7 @@ export const mock = {
 		if ('hideBusiness' in patch) emit('db-changed');
 		return settings;
 	},
-	open_settings: () => void window.open('/settings', 'settings', 'width=640,height=400'),
+	open_settings: () => void window.open('/settings' + location.search, 'settings', 'width=640,height=400'),
 	app_info: (): AppInfo => ({
 		kakaoVersion: '26.1.0',
 		accountConnected: true,

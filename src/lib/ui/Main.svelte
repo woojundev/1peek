@@ -142,6 +142,14 @@
 			<!-- Windows: the app's name where the Mac has its window buttons -->
 			{#if isWindows}<span class="brand"><img src="/icon.png" alt="" draggable="false" />1Peek</span>{/if}
 			<RefreshButton label={updatedLabel} onrefresh={api.refresh} />
+			<!-- Windows has no app menu (⌘, on the Mac), so settings get a button here -->
+			{#if isWindows}<button class="gear" aria-label="설정" title="설정" onclick={api.openSettings}
+					><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+						><circle cx="12" cy="12" r="3" /><path
+							d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
+						/></svg
+					></button
+				>{/if}
 		</div>
 		<TabBar {tabs} active={hits ? null : tab} onpick={pickTab} />
 		<label class="search">
@@ -199,6 +207,23 @@
 		font-weight: 800;
 		letter-spacing: -0.01em;
 		pointer-events: none;
+	}
+	.gear {
+		width: 26px;
+		height: 26px;
+		margin-left: 4px;
+		border-radius: 7px;
+		display: grid;
+		place-items: center;
+		color: var(--text-3);
+	}
+	.gear:hover {
+		color: var(--text-1);
+		background: var(--bg-hover);
+	}
+	.gear svg {
+		width: 16px;
+		height: 16px;
 	}
 	.brand img {
 		width: 26px;

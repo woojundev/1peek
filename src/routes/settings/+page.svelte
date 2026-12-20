@@ -30,6 +30,15 @@
 	const LOCK = os('Touch ID로 잠금', 'Windows Hello로 잠금');
 	const QUIT = '1Peek 완전히 종료';
 	const AUTO = '자동 업데이트';
+	// Windows: why 1Peek keeps running (deleted messages are only caught while it runs). ⓘ opens the note.
+	const WHY = '왜 필요한가요?';
+	const HELP_LOGIN = isWindows
+		? 'PC를 켜면 창 없이 트레이에서 바로 실행돼요. 메시지가 올 때 1Peek이 켜져 있어야 삭제된 메시지의 원본을 확인할 수 있어요.'
+		: undefined;
+	const HELP_BG = isWindows
+		? '창을 닫아도 트레이에서 1Peek이 계속 실행돼요. 꺼져 있는 동안 삭제된 메시지는 확인하기 어려울 수 있어요. 설정은 창 상단 톱니바퀴나 트레이 아이콘에서 열 수 있어요.'
+		: undefined;
+	let helpOpen = $state<string | null>(null);
 
 	let tab = $state<Tab>('general');
 	let s = $derived(prefs.s);
@@ -129,9 +138,22 @@
 	</svg>
 {/snippet}
 
-{#snippet row(label: string, ctl: import('svelte').Snippet, sub?: string)}
+{#snippet row(label: string, ctl: import('svelte').Snippet, sub?: string, help?: string)}
 	<div class="r">
-		<div class="lb">{label}{#if sub}<div class="path" title={sub}>{sub}</div>{/if}</div>
+		<div class="lb">
+			{label}{#if help}<button
+					class={['info', { on: helpOpen === label }]}
+					aria-label={WHY}
+					title={WHY}
+					aria-expanded={helpOpen === label}
+					onclick={() => (helpOpen = helpOpen === label ? null : label)}
+					><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"
+						><circle cx="8" cy="8" r="6.3" /><path d="M8 7.2v3.9" /><circle cx="8" cy="4.9" r=".45" fill="currentColor" /></svg
+					></button
+				>{/if}
+			{#if sub}<div class="path" title={sub}>{sub}</div>{/if}
+			{#if help && helpOpen === label}<p class="help" in:fade={{ duration: 140 }}>{help}</p>{/if}
+		</div>
 		<div class="ctl">{@render ctl()}</div>
 	</div>
 {/snippet}
@@ -157,8 +179,8 @@
 							{#if s.runInBackground}<button class="pb" in:fade={{ duration: 160 }} onclick={api.quit}>{QUIT}</button>{/if}
 							<Switch on={s.runInBackground} label={BG} onchange={(v) => save({ runInBackground: v })} />
 						{/snippet}
-						{@render row(LOGIN, login)}
-						{@render row(BG, bg)}
+						{@render row(LOGIN, login, undefined, HELP_LOGIN)}
+						{@render row(BG, bg, undefined, HELP_BG)}
 					</section>
 					<section class="g">
 						{#snippet modes()}
@@ -374,6 +396,32 @@
 		flex: 1;
 		min-width: 0;
 		font-size: 13px;
+	}
+	.info {
+		display: inline-grid;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		margin-left: 4px;
+		vertical-align: -5px;
+		border-radius: 6px;
+		color: var(--text-3);
+	}
+	.info:hover,
+	.info.on {
+		color: var(--text-1);
+		background: var(--bg-raised);
+	}
+	.info svg {
+		width: 15px;
+		height: 15px;
+	}
+	.help {
+		margin-top: 6px;
+		max-width: 420px;
+		font-size: 12px;
+		line-height: 1.5;
+		color: var(--text-2);
 	}
 	.path {
 		margin-top: 2px;
