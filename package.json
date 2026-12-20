@@ -1,6 +1,6 @@
 {
   "name": "1peek",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Read KakaoTalk messages without clearing the unread 1",
   "type": "module",
   "scripts": {
