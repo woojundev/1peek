@@ -7,7 +7,10 @@ on:
 
 jobs:
   check:
-    runs-on: macos-latest
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -21,6 +24,9 @@ jobs:
         with:
           components: clippy
       - uses: swatinem/rust-cache@v2
+      # SQLCipher's vendored OpenSSL needs a full Perl; Git's Perl comes first on PATH.
+      - if: runner.os == 'Windows'
+        run: echo "OPENSSL_SRC_PERL=C:\Strawberry\perl\bin\perl.exe" >> $env:GITHUB_ENV
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build

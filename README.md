@@ -5,11 +5,13 @@
   <p>
     <a href="https://github.com/woojundev/1peek/releases/latest"><b>macOS 다운로드</b></a>
     &nbsp;·&nbsp;
+    <a href="https://github.com/woojundev/1peek/releases/latest/download/1Peek-setup.exe"><b>Windows 다운로드</b></a>
+    &nbsp;·&nbsp;
     <a href="#homebrew">Homebrew</a>
     &nbsp;·&nbsp;
     <a href="#자주-묻는-질문">자주 묻는 질문</a>
   </p>
-  <p><sub>macOS 13 이상 · Windows 준비 중</sub></p>
+  <p><sub>macOS 13 이상 · Windows 10 이상 (64비트)</sub></p>
   <br>
 </div>
 
@@ -27,7 +29,7 @@
   </tr>
   <tr>
     <td width="50%" valign="top"><b>알림</b><br>조용히 보낸 메시지와 삭제된 메시지의 알림을 선택적으로 받습니다.</td>
-    <td width="50%" valign="top"><b>Touch ID 잠금</b><br>앱을 열거나 자리를 비울 때 1Peek을 잠급니다.</td>
+    <td width="50%" valign="top"><b>Touch ID / Windows Hello 잠금</b><br>앱을 열거나 자리를 비울 때 1Peek을 잠급니다.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><b>검색</b><br>모든 채팅방의 메시지를 한 번에 검색합니다.</td>
@@ -37,13 +39,13 @@
 
 ## 설치
 
-macOS 13 이상과 로그인된 Mac용 카카오톡이 필요합니다.
+같은 PC에 로그인된 Mac용 카카오톡 또는 Windows용 카카오톡이 필요합니다.
 
-### DMG
+### Mac: DMG
 
 [Releases](https://github.com/woojundev/1peek/releases/latest)에서 DMG를 내려받아 1Peek을 응용 프로그램 폴더로 옮깁니다.
 
-### Homebrew
+### Mac: Homebrew
 
 ```sh
 brew tap woojundev/tap
@@ -51,16 +53,24 @@ brew trust woojundev/tap
 brew install --cask 1peek
 ```
 
+### Windows
+
+Releases에서 1Peek-setup.exe를 받아 실행합니다. 관리자 권한 없이 현재 사용자에게만 설치됩니다.
+
+설치 파일에 아직 코드 서명이 없어 'Windows의 PC 보호' 화면이 나타날 수 있습니다. '추가 정보'를 누른 뒤 '실행'을 선택합니다. (Releases 페이지의 SHA-256 값과 파일 해시를 비교할 수 있습니다.)
+
 ### 처음 실행
 
-처음 실행하면 열리는 창에서 카카오톡의 `Data` 폴더를 선택합니다. 한 번만 설정하면 됩니다.
+Mac에서 처음 실행하면 열리는 창에서 카카오톡의 `Data` 폴더를 선택합니다. 한 번만 설정하면 됩니다.
+
+Windows용 카카오톡을 먼저 실행해 로그인한 뒤 1Peek을 켭니다. 처음 실행할 때 실행 중인 카카오톡에서 데이터베이스 키를 한 번 읽어 오며, 이후에는 다시 할 필요가 없습니다.
 
 ## 자주 묻는 질문
 
 <details>
 <summary><b>1이 정말 유지되나요?</b></summary>
 
-네. 1Peek은 Mac에 저장된 카카오톡 데이터의 복사본만 읽으며 카카오톡 서버와 통신하지 않습니다. 카카오톡에서 채팅방을 열면 기존과 같이 1이 사라집니다.
+네. 1Peek은 PC에 저장된 카카오톡 데이터의 복사본만 읽으며 카카오톡 서버와 통신하지 않습니다. 카카오톡에서 채팅방을 열면 기존과 같이 1이 사라집니다.
 
 </details>
 
@@ -72,9 +82,37 @@ brew install --cask 1peek
 </details>
 
 <details>
-<summary><b>전체 디스크 접근 권한이 필요한가요?</b></summary>
+<summary><b>전체 디스크 접근 권한이 필요한가요? (Mac)</b></summary>
 
 아니요. 선택한 `Data` 폴더에만 접근합니다.
+
+</details>
+
+<details>
+<summary><b>Windows에서 1Peek이 카카오톡의 메모리를 읽는 이유는 무엇인가요?</b></summary>
+
+Windows용 카카오톡은 로그인할 때 서버에서 받은 값을 데이터베이스 키의 일부로 사용하며, 이 값을 디스크에 저장하지 않습니다. 그래서 처음 연결할 때 실행 중인 카카오톡에서 해당 값을 한 번 읽어 옵니다(같은 사용자 권한이며 관리자 권한은 필요하지 않습니다). 카카오톡을 수정하거나 외부로 데이터를 전송하지 않으며, 읽어 온 값은 Windows 계정으로 암호화(DPAPI)해 저장합니다.
+
+</details>
+
+<details>
+<summary><b>Windows에서 백신 프로그램이 1Peek을 경고합니다.</b></summary>
+
+다른 앱의 메모리를 읽는 동작 때문에 일부 백신 프로그램이 오탐할 수 있습니다. 전체 소스 코드가 공개되어 있으며 직접 빌드해 사용할 수 있습니다. 오탐이 발생하면 이슈로 제보해 주세요.
+
+</details>
+
+<details>
+<summary><b>Windows에서 일부 삭제된 메시지가 보이지 않는 이유는 무엇인가요?</b></summary>
+
+Windows용 카카오톡은 Mac용과 달리 삭제된 메시지를 암호문으로 덮어씁니다. 1Peek은 이미 확인한 메시지의 원문을 자체 폴더에 암호화해 7일간 보관하므로, 앱을 다시 실행해도 볼 수 있습니다. 다만 1Peek이 꺼져 있을 때 도착해 삭제된 메시지는 복구되지 않을 수 있어, Windows에서는 PC 시작 시 백그라운드로 자동 실행됩니다.
+
+</details>
+
+<details>
+<summary><b>Windows에서 예전 대화가 보이지 않습니다.</b></summary>
+
+1Peek은 Windows용 카카오톡이 이 PC에 저장한 대화만 보여 줍니다. 이 PC에서 로그인하기 전의 메시지는 카카오톡이 직접 내려받은 뒤에 표시됩니다.
 
 </details>
 
@@ -115,12 +153,19 @@ Homebrew로 설치한 경우:
 brew uninstall --zap --cask 1peek
 ```
 
-DMG로 설치한 경우 1Peek을 휴지통으로 옮기고 아래 폴더를 삭제합니다.
+Mac에서 DMG로 설치한 경우 1Peek을 휴지통으로 옮기고 아래 폴더를 삭제합니다.
 
 ```
 ~/Library/Application Support/dev.woojun.onepeek
 ~/Library/Caches/dev.woojun.onepeek
 ~/Library/WebKit/dev.woojun.onepeek
+```
+
+Windows에서 설치한 경우 설정 › 앱에서 1Peek을 제거하고 아래 폴더를 삭제합니다.
+
+```
+%APPDATA%\dev.woojun.onepeek
+%LOCALAPPDATA%\dev.woojun.onepeek
 ```
 
 </details>
@@ -132,6 +177,12 @@ Node.js, pnpm, Rust가 필요합니다.
 ```sh
 pnpm install
 pnpm tauri build --bundles app --config '{"bundle":{"createUpdaterArtifacts":false}}'
+```
+
+Windows에서는 Visual Studio Build Tools (C++)와 Strawberry Perl이 추가로 필요합니다.
+
+```sh
+pnpm tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
 ```
 
 `pnpm dev`를 실행하면 샘플 데이터로 브라우저에서 화면을 미리 볼 수 있습니다.

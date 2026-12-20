@@ -15,6 +15,9 @@ jobs:
   build:
     if: github.event_name != 'release'
     runs-on: macos-latest
+    outputs:
+      releaseId: ${{ steps.tauri.outputs.releaseId }}
+      appVersion: ${{ steps.tauri.outputs.appVersion }}
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -84,6 +87,49 @@ jobs:
         run: |
           url=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" --jq '.[] | select(.name == "latest.json") | .url')
           gh api -H 'Accept: application/octet-stream' "$url" | jq -e '.platforms["darwin-aarch64"].url and .platforms["darwin-x86_64"].url'
+
+  # Windows NSIS installer (not Authenticode-signed yet) into the same draft; tauri-action merges
+  # windows-x86_64 into its latest.json.
+  windows:
+    if: github.event_name != 'release'
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+      # SQLCipher's vendored OpenSSL needs a full Perl; Git's Perl comes first on PATH.
+      - run: echo "OPENSSL_SRC_PERL=C:\Strawberry\perl\bin\perl.exe" >> $env:GITHUB_ENV
+      - run: pnpm install --frozen-lockfile
+
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          releaseId: ${{ needs.build.outputs.releaseId }}
+          uploadUpdaterJson: true
+
+      - name: Stable name and latest.json for both systems
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ needs.build.outputs.releaseId }}
+          TAG: v${{ needs.build.outputs.appVersion }}
+        run: |
+          # The landing page links releases/latest/download/1Peek-setup.exe.
+          cp target/release/bundle/nsis/*-setup.exe "$RUNNER_TEMP/1Peek-setup.exe"
+          gh release upload "$TAG" "$RUNNER_TEMP/1Peek-setup.exe" -R "$GITHUB_REPOSITORY" --clobber
+          url=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" --jq '.[] | select(.name == "latest.json") | .url')
+          gh api -H 'Accept: application/octet-stream' "$url" | jq -e '.platforms["windows-x86_64"].url and .platforms["darwin-aarch64"].url'
 
   # Homebrew cask in woojundev/homebrew-tap, after the draft is published.
   # Off until the secret TAP_DEPLOY_KEY (deploy key with write access to the tap) exists.

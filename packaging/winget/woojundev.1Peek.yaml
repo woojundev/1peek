@@ -1,0 +1,8 @@
+# Templates for microsoft/winget-pkgs manifests/w/woojundev/1Peek/<version>/.
+# Fill in the version and InstallerSha256 of 1Peek_<version>_x64-setup.exe from the published release,
+# check with `winget validate --manifest .` and submit with `wingetcreate submit .`.
+PackageIdentifier: woojundev.1Peek
+PackageVersion: 0.1.0
+DefaultLocale: ko-KR
+ManifestType: version
+ManifestVersion: 1.10.0
