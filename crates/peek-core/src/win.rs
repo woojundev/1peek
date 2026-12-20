@@ -422,18 +422,21 @@ fn bplist(v: &[i64]) -> Vec<u8> {
 }
 
 const DELETED: i64 = 16384;
-/// Originals are kept this long after sending (deleting for everyone is only possible shortly after).
+/// Originals of messages not deleted are kept this long after sending (deleting for everyone is only
+/// possible shortly after). Originals of deleted messages are kept for good.
 const KEEP_SECS: i64 = 7 * 86400;
 
 type Original = (Option<String>, Option<String>, i64);
 
 /// Text and attachment of recent messages seen in earlier snapshots, so a message deleted later
 /// can still be shown, and deleted rows whose original was looked for in vain. Originals are also
-/// kept in `file` (SQLCipher, key derived from the recipe) so they survive restarts.
+/// kept in `file` (SQLCipher, key derived from the recipe) so they survive restarts; those of
+/// deleted messages go to its `deleted` table and are never dropped (`kept`).
 struct Seen {
     path: PathBuf,
     file: Connection,
     originals: HashMap<(i64, i64), Original>,
+    kept: HashSet<(i64, i64)>,
     lost: HashSet<(i64, i64)>,
 }
 
@@ -455,6 +458,8 @@ impl Seen {
             c.pragma_update(None, "key", format!("x'{hex}'"))?;
             c.execute_batch(
                 "CREATE TABLE IF NOT EXISTS original (chatId INTEGER, logId INTEGER, message TEXT,
+                   attachment TEXT, sentAt INTEGER, PRIMARY KEY (chatId, logId)) WITHOUT ROWID;
+                 CREATE TABLE IF NOT EXISTS deleted (chatId INTEGER, logId INTEGER, message TEXT,
                    attachment TEXT, sentAt INTEGER, PRIMARY KEY (chatId, logId)) WITHOUT ROWID;",
             )?;
             Ok(c)
@@ -466,16 +471,23 @@ impl Seen {
                 open()?
             }
         };
-        let originals = file
-            .prepare("SELECT chatId, logId, message, attachment, sentAt FROM original")?
-            .query_map([], |r| {
-                Ok(((r.get(0)?, r.get(1)?), (r.get(2)?, r.get(3)?, r.get(4)?)))
-            })?
-            .collect::<rusqlite::Result<_>>()?;
+        let rows = |table: &str| -> Result<Vec<((i64, i64), Original)>> {
+            Ok(file
+                .prepare(&format!("SELECT chatId, logId, message, attachment, sentAt FROM {table}"))?
+                .query_map([], |r| {
+                    Ok(((r.get(0)?, r.get(1)?), (r.get(2)?, r.get(3)?, r.get(4)?)))
+                })?
+                .collect::<rusqlite::Result<_>>()?)
+        };
+        let mut originals: HashMap<_, _> = rows("original")?.into_iter().collect();
+        let deleted = rows("deleted")?;
+        let kept = deleted.iter().map(|(k, _)| *k).collect();
+        originals.extend(deleted);
         Ok(Seen {
             path: path.to_owned(),
             file,
             originals,
+            kept,
             lost: HashSet::new(),
         })
     }
@@ -487,6 +499,19 @@ impl Seen {
                 "INSERT OR REPLACE INTO original VALUES (?1, ?2, ?3, ?4, ?5)",
                 params![k.0, k.1, v.0, v.1, v.2],
             )?;
+            self.originals.insert(k, v);
+        }
+        Ok(())
+    }
+
+    /// Keeps the original of a message deleted for everyone for good.
+    fn keep_deleted(&mut self, k: (i64, i64), v: Original) -> Result<()> {
+        if !self.kept.contains(&k) {
+            self.file.execute(
+                "INSERT OR REPLACE INTO deleted VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![k.0, k.1, v.0, v.1, v.2],
+            )?;
+            self.kept.insert(k);
             self.originals.insert(k, v);
         }
         Ok(())
@@ -681,14 +706,15 @@ fn load_rooms(c: &Connection) -> Result<i64> {
     Ok(me)
 }
 
-/// Keeps recent originals and forgets old ones.
+/// Keeps recent originals and forgets old ones (except those of deleted messages).
 fn remember(conn: &Connection, seen: &mut Seen) -> Result<()> {
     let since = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
         .unwrap_or(0)
         - KEEP_SECS;
-    seen.originals.retain(|_, v| v.2 >= since);
+    let kept = &seen.kept;
+    seen.originals.retain(|k, v| v.2 >= since || kept.contains(k));
     seen.file
         .execute("DELETE FROM original WHERE sentAt < ?1", [since])?;
     let mut stmt = conn.prepare(&format!(
@@ -735,8 +761,9 @@ fn restore_deleted(
     };
     let mut todo = Vec::new();
     for id in ids {
-        if let Some((m, a, _)) = seen.originals.get(&(chat_id, id)) {
-            put(id, m, a)?;
+        if let Some(v) = seen.originals.get(&(chat_id, id)).cloned() {
+            put(id, &v.0, &v.1)?;
+            seen.keep_deleted((chat_id, id), v)?;
         } else if !seen.lost.contains(&(chat_id, id)) {
             todo.push(id);
         }
@@ -809,7 +836,7 @@ fn restore_deleted(
                     params![chat_id, id],
                     |r| r.get(0),
                 )?;
-                seen.keep((chat_id, id), (m, a, sent))?;
+                seen.keep_deleted((chat_id, id), (m, a, sent))?;
             }
             None => {
                 seen.lost.insert((chat_id, id));

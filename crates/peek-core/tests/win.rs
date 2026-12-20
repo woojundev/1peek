@@ -335,6 +335,35 @@ fn original_kept_across_restarts() {
     assert_eq!((m[0].text.as_str(), m[0].deleted), ("persisted", true));
 }
 
+#[test]
+fn deleted_original_outlives_the_keep_window() {
+    let f = fixture("outlive", &[1, 2, 3, 5]);
+    let _keep = base(&f);
+    // Sent just inside the 7-day window, which closes 2 seconds later.
+    let t = now() - 7 * 86400 + 2;
+    let chat = db(&f, "chat_data\\chatLogs_1.edb", CHAT_LOGS);
+    chat.execute(
+        "INSERT INTO chatLogs VALUES (81, 200, 1, ?1, 'old but deleted', '{}', 0, 0)",
+        [t],
+    )
+    .unwrap();
+    let a = f.root.join("originals");
+    drop(snap_keep(&f, &a));
+    chat.execute_batch(
+        "UPDATE chatLogs SET type = 16385, message = 'CIPHER', is_encrypt_delete_msg = 1 WHERE logId = 81;
+         PRAGMA wal_checkpoint(TRUNCATE);",
+    )
+    .unwrap();
+    assert_eq!(snap_keep(&f, &a).messages(1, None, 10).unwrap()[0].text, "old but deleted");
+    std::thread::sleep(std::time::Duration::from_secs(3));
+    let b = f.root.join("later");
+    std::fs::copy(&a, &b).unwrap();
+    // The first snapshot after the window closes drops old originals; the next one must still show it.
+    drop(snap_keep(&f, &b));
+    let m = snap_keep(&f, &b).messages(1, None, 10).unwrap();
+    assert_eq!((m[0].text.as_str(), m[0].deleted), ("old but deleted", true));
+}
+
 fn wal(dir: &Path, chat: i64) -> PathBuf {
     dir.join(format!("chat_data/chatLogs_{chat}.edb-wal"))
 }
