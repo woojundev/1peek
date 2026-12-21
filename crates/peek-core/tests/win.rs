@@ -138,9 +138,11 @@ fn db(f: &Fixture, rel: &str, sql: &str) -> Connection {
     c
 }
 
-const CHAT_LOGS: &str =
-    "CREATE TABLE chatLogs (logId INTEGER PRIMARY KEY, authorId INTEGER, type INTEGER,
-  sendAt INTEGER, message TEXT, attachment TEXT, deleted INTEGER, is_encrypt_delete_msg INTEGER);";
+const CHAT_LOGS: &str = "CREATE TABLE chatLogs (logId INTEGER PRIMARY KEY, authorId INTEGER, type INTEGER,
+  sendAt INTEGER, message TEXT, attachment TEXT, deleted INTEGER, is_encrypt_delete_msg INTEGER,
+  revision INTEGER DEFAULT 0);
+  CREATE TABLE chatlogHistory (logId INTEGER NOT NULL, revision INTEGER NOT NULL, authorId INTEGER NOT NULL,
+    type INTEGER NOT NULL, message TEXT, attachment TEXT, referer INTEGER, PRIMARY KEY (logId, revision));";
 
 /// Rooms 1 (1:1 with 200), 2 (group), 3 (open 1:1 on my link 900 with 400), 5 (memo).
 fn base(f: &Fixture) -> Vec<Connection> {
@@ -173,9 +175,9 @@ fn base(f: &Fixture) -> Vec<Connection> {
     );
     let mut out = vec![list, users, links];
     for (chat, rows) in [
-        (2, "(20, 200, 1, 1000, 'group hi', '{}', 0, 0)"),
-        (3, "(30, 400, 1, 1000, 'open hi', '{}', 0, 0)"),
-        (5, "(50, 100, 1, 1000, 'note', '{}', 0, 0)"),
+        (2, "(20, 200, 1, 1000, 'group hi', '{}', 0, 0, 0)"),
+        (3, "(30, 400, 1, 1000, 'open hi', '{}', 0, 0, 0)"),
+        (5, "(50, 100, 1, 1000, 'note', '{}', 0, 0, 0)"),
     ] {
         out.push(db(
             f,
@@ -221,8 +223,8 @@ fn rooms_messages_and_deleted_originals() {
     let t = now();
     let chat = db(&f, "chat_data\\chatLogs_1.edb", CHAT_LOGS);
     chat.execute_batch(&format!(
-        "INSERT INTO chatLogs VALUES (10, 200, 1, {t}, 'hi', '{{}}', 0, 0), (11, 100, 1, {t}, 'yo', '{{}}', 0, 0),
-           (12, 200, 1, {t}, 'secret', '{{}}', 0, 0);"
+        "INSERT INTO chatLogs VALUES (10, 200, 1, {t}, 'hi', '{{}}', 0, 0, 0), (11, 100, 1, {t}, 'yo', '{{}}', 0, 0, 0),
+           (12, 200, 1, {t}, 'secret', '{{}}', 0, 0, 0);"
     ))
     .unwrap();
     // Deleted for everyone later: KakaoTalk overwrites the row with ciphertext.
@@ -232,8 +234,8 @@ fn rooms_messages_and_deleted_originals() {
     )
     .unwrap();
     chat.execute(
-        "INSERT INTO chatLogs VALUES (13, 200, 1, ?1, 'new', '{}', 0, 0),
-           (14, 200, 16385, ?1, 'CIPHER2', '{\"enc\":\"y\"}', 0, 1)",
+        "INSERT INTO chatLogs VALUES (13, 200, 1, ?1, 'new', '{}', 0, 0, 0),
+           (14, 200, 16385, ?1, 'CIPHER2', '{\"enc\":\"y\"}', 0, 1, 0)",
         [t],
     )
     .unwrap();
@@ -287,7 +289,7 @@ fn original_kept_after_wal_is_gone() {
     let t = now();
     let chat = db(&f, "chat_data\\chatLogs_1.edb", CHAT_LOGS);
     chat.execute(
-        "INSERT INTO chatLogs VALUES (70, 200, 1, ?1, 'before', '{}', 0, 0)",
+        "INSERT INTO chatLogs VALUES (70, 200, 1, ?1, 'before', '{}', 0, 0, 0)",
         [t],
     )
     .unwrap();
@@ -315,7 +317,7 @@ fn original_kept_across_restarts() {
     let t = now();
     let chat = db(&f, "chat_data\\chatLogs_1.edb", CHAT_LOGS);
     chat.execute(
-        "INSERT INTO chatLogs VALUES (80, 200, 1, ?1, 'persisted', '{}', 0, 0)",
+        "INSERT INTO chatLogs VALUES (80, 200, 1, ?1, 'persisted', '{}', 0, 0, 0)",
         [t],
     )
     .unwrap();
@@ -343,7 +345,7 @@ fn deleted_original_outlives_the_keep_window() {
     let t = now() - 7 * 86400 + 2;
     let chat = db(&f, "chat_data\\chatLogs_1.edb", CHAT_LOGS);
     chat.execute(
-        "INSERT INTO chatLogs VALUES (81, 200, 1, ?1, 'old but deleted', '{}', 0, 0)",
+        "INSERT INTO chatLogs VALUES (81, 200, 1, ?1, 'old but deleted', '{}', 0, 0, 0)",
         [t],
     )
     .unwrap();
@@ -362,6 +364,40 @@ fn deleted_original_outlives_the_keep_window() {
     drop(snap_keep(&f, &b));
     let m = snap_keep(&f, &b).messages(1, None, 10).unwrap();
     assert_eq!((m[0].text.as_str(), m[0].deleted), ("old but deleted", true));
+}
+
+#[test]
+fn edited_messages_keep_original_from_history() {
+    let f = fixture("edits", &[1, 2, 3, 5]);
+    let _keep = base(&f);
+    let t = now();
+    let chat = db(&f, "chat_data\\chatLogs_1.edb", CHAT_LOGS);
+    chat.execute_batch(&format!(
+        "INSERT INTO chatLogs VALUES (90, 200, 1, {t}, 'after', '{{}}', 0, 0, 1),
+           (91, 200, 1, {t}, 'no history', '{{}}', 0, 0, 1),
+           (92, 200, 1, {t}, 'latest', '{{}}', 0, 0, 2),
+           (93, 200, 1, {t}, 'plain', '{{}}', 0, 0, 0);
+         INSERT INTO chatlogHistory VALUES (90, 0, 200, 1, 'before', '{{}}', 0),
+           (90, 1, 200, 1, 'after', '{{}}', 0),
+           (92, 0, 200, 1, 'original', '{{}}', 0),
+           (92, 1, 200, 1, 'middle', '{{}}', 0),
+           (92, 2, 200, 1, 'latest', '{{}}', 0);"
+    ))
+    .unwrap();
+    let s = snap(&f);
+    let m = s.messages(1, None, 50).unwrap();
+    let by = |id: i64| m.iter().find(|x| x.log_id == id).unwrap();
+    assert_eq!(
+        (by(90).text.as_str(), by(90).edited, by(90).original.as_deref()),
+        ("after", true, Some("before"))
+    );
+    assert_eq!((by(91).text.as_str(), by(91).edited), ("no history", true));
+    assert_eq!(by(91).original, None);
+    assert_eq!(
+        (by(92).text.as_str(), by(92).edited, by(92).original.as_deref()),
+        ("latest", true, Some("original"))
+    );
+    assert!(!by(93).edited && by(93).original.is_none());
 }
 
 fn wal(dir: &Path, chat: i64) -> PathBuf {

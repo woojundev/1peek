@@ -41,7 +41,7 @@ function say(chatId: string, who: Person, sentAt: number, text: string, o: Parti
 	raw.push({
 		chatId,
 		who,
-		d: { kind: 'text', text, fileName: null, replyTo: null, media: null, emoticon: null, silent: false, system: null, sentAt, deleted: false, unreadByMe: false, ...o }
+		d: { kind: 'text', text, fileName: null, replyTo: null, media: null, emoticon: null, silent: false, system: null, sentAt, edited: false, original: null, deleted: false, unreadByMe: false, ...o }
 	});
 }
 const notice = (chatId: string, who: Person, sentAt: number, system: System) => say(chatId, who, sentAt, '', { kind: 'system', system });
@@ -109,13 +109,13 @@ say('1', P.taeyun, at(0, 13, 10), '근데 몇 명 오는 거야?');
 say('1', P.jihun, at(0, 13, 12), '지금까지 다섯 명');
 say('1', P.haeun, at(0, 13, 13), '민재도 온다고 했어');
 notice('1', P.jihun, at(0, 14, 30), { kind: 'invite', actor: P.jihun.name, names: ['윤민재'] });
-say('1', P.jihun, at(0, 14, 38), '이번 주 토요일 몇 시에 모여?');
-say('1', me, at(0, 14, 41), '나는 2시 이후면 다 괜찮아', S);
+say('1', P.jihun, at(0, 14, 38), '이번 주 토요일 몇 시에 모여?', { edited: true });
+say('1', me, at(0, 14, 41), '나는 2시 이후면 다 괜찮아', { ...S, edited: true, original: '나는 3시 이후면 다 괜찮아' });
 say('1', me, at(0, 14, 42), '지난번 거기 여기야 https://map.example.com/place/1842?tab=review');
 say('1', P.doyun, at(0, 14, 44), '', media('photo', photos(at(0, 14, 44), ['mountain', 'jeju', 'blossom'])));
 say('1', P.doyun, at(0, 14, 43), '지난번에 찍은 거 이제 올림');
 say('1', P.sujin, at(0, 14, 47), '와 벌써 일 년 됐네');
-say('1', P.doyun, at(0, 14, 50), '나 그날 오전에 일이 있어서 3시쯤 될 듯');
+say('1', P.doyun, at(0, 14, 50), '나 그날 오전에 일이 있어서 3시쯤 될 듯', { edited: true, original: '나 그날 오전에 일이 있어서 4시쯤 될 듯' });
 say('1', P.doyun, at(0, 14, 52), '근데 지훈이 또 늦는 거 아니지', { deleted: true });
 say('1', P.haeun, at(0, 15, 5), '그럼 3시 반으로 하자', { ...U, ...S });
 say('1', P.taeyun, at(0, 15, 6), '좋아', U);
@@ -444,7 +444,7 @@ export const mock = {
 (globalThis as Record<string, unknown>).__peekSay = (chatId: string, text: string) => {
 	const from = all.findLast((m) => m.chatId === chatId && !m.mine && m.kind !== 'system')!;
 	const logId = String(BigInt(all[all.length - 1].logId) + 7n);
-	all.push({ ...from, logId, text, kind: 'text', media: null, emoticon: null, replyTo: null, deleted: false, silent: false, sentAt: Math.floor(Date.now() / 1000) });
+	all.push({ ...from, logId, text, kind: 'text', media: null, emoticon: null, replyTo: null, edited: false, original: null, deleted: false, silent: false, sentAt: Math.floor(Date.now() / 1000) });
 	emit('db-changed');
 };
 // `__peekOpenRoom('5')` simulates clicking a notification for that room.

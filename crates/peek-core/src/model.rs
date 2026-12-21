@@ -70,6 +70,10 @@ pub struct Message {
     /// Feed notice for `System` rows; `None` when the row is hidden.
     pub system: Option<System>,
     pub sent_at: i64,
+    /// Edited after sending; `text` is the latest revision.
+    pub edited: bool,
+    /// Text before the first edit, when this device has it.
+    pub original: Option<String>,
     pub deleted: bool,
     pub unread_by_me: bool,
     /// Members (me included) who have not read it, as the sender's app shows next to it.

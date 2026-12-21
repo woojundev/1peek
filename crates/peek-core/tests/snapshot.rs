@@ -69,7 +69,8 @@ fn fixture(name: &str) -> Fixture {
            linkImageUrl TEXT);
          CREATE TABLE NTChatMessage (chatId INTEGER NOT NULL DEFAULT 0, logId INTEGER NOT NULL DEFAULT 0,
            msgId INTEGER NOT NULL DEFAULT 0, authorId INTEGER NOT NULL DEFAULT 0, type INTEGER NOT NULL DEFAULT -1,
-           attachment TEXT, message TEXT, sentAt INTEGER DEFAULT 0, PRIMARY KEY (chatId, logId, msgId));
+           attachment TEXT, message TEXT, sentAt INTEGER DEFAULT 0, revision INTEGER NOT NULL DEFAULT 0, extra TEXT,
+           PRIMARY KEY (chatId, logId, msgId));
          INSERT INTO NTUser VALUES (111111111, 0, NULL, 'Me', NULL, ''),
            (222, 0, 'Friendo', 'F', NULL, 'https://x/f.jpg'), (333, 0, '', 'Third', NULL, NULL),
            (222, 900, NULL, 'OpenAlias', NULL, 'https://x/o.jpg'), (111111111, 900, NULL, 'MyOpen', NULL, NULL),
@@ -161,6 +162,14 @@ fn fixture(name: &str) -> Fixture {
     ] {
         c.execute(msg, p).unwrap();
     }
+    c.execute_batch(
+        r#"UPDATE NTChatMessage SET revision = 1, extra = '{"modifyHistory":{"initMessage":"hello before"}}'
+             WHERE chatId = 1 AND logId = 100;
+           UPDATE NTChatMessage SET revision = 1 WHERE chatId = 1 AND logId = 101;
+           UPDATE NTChatMessage SET revision = 1, extra = '{"modifyHistory":{"initMessage":"secret"}}'
+             WHERE chatId = 1 AND logId = 103;"#,
+    )
+    .unwrap();
     Fixture {
         root,
         data,
@@ -288,6 +297,10 @@ fn messages_paging_and_flags() {
         (all[3].kind, all[3].text.as_str()),
         (MsgKind::Text, "secret\noops")
     );
+    assert!(all[0].edited && all[1].edited && all[3].edited && !all[2].edited);
+    assert_eq!(all[0].original.as_deref(), Some("hello before"));
+    assert_eq!(all[1].original, None);
+    assert_eq!(all[3].original.as_deref(), Some("secret"));
 
     assert_eq!(
         ids(&s.messages(1, Some(102), 1).unwrap(), |m| m.log_id),
@@ -353,6 +366,15 @@ fn messages_paging_and_flags() {
     assert_eq!(
         (json["logId"].as_str(), json["unreadByMe"].as_bool()),
         (Some("103"), Some(true))
+    );
+    assert_eq!(
+        (json["edited"].as_bool(), json["original"].as_str()),
+        (Some(true), Some("secret"))
+    );
+    let json = serde_json::to_value(&all[2]).unwrap();
+    assert_eq!(
+        (json["edited"].as_bool(), json["original"].is_null()),
+        (Some(false), true)
     );
     assert_eq!(
         (

@@ -86,8 +86,8 @@ static SEQ: AtomicU64 = AtomicU64::new(0);
 /// Business/channel rooms (type 2) are added unless hidden.
 const ROOM_FILTER: &str = "r.hidden = 0 AND r.type NOT IN (2, 9999, 10001)";
 const ROOM_FILTER_WITH_BUSINESS: &str = "r.hidden = 0 AND r.type NOT IN (9999, 10001)";
-const MSG_COLS: &str =
-    "m.chatId, m.logId, m.authorId, m.type, m.message, m.attachment, CAST(m.sentAt AS INTEGER)";
+const MSG_COLS: &str = "m.chatId, m.logId, m.authorId, m.type, m.message, m.attachment,
+    CAST(m.sentAt AS INTEGER), m.revision, m.extra";
 /// Placeholder rows without content.
 const SKIP_TYPES: &str = "1999, 18383";
 const DELETED: i64 = 16384;
@@ -586,6 +586,12 @@ impl Snapshot {
             _ => None,
         };
         let unread = self.unread_count(&raw, c.kind)?;
+        let edited = raw.revision > 0;
+        let original = if edited {
+            raw.extra.as_deref().and_then(edit_original)
+        } else {
+            None
+        };
         Ok(Message {
             log_id: raw.log_id,
             chat_id: raw.chat_id,
@@ -602,6 +608,8 @@ impl Snapshot {
             silent: c.silent,
             system,
             sent_at: raw.sent_at,
+            edited,
+            original,
             deleted: raw.typ >= DELETED,
             unread_by_me: !mine && raw.log_id > raw.last_seen,
             unread,
@@ -641,6 +649,8 @@ struct RawMsg {
     message: Option<String>,
     attachment: Option<String>,
     sent_at: i64,
+    revision: i64,
+    extra: Option<String>,
     link_id: i64,
     last_seen: i64,
 }
@@ -655,8 +665,10 @@ impl RawMsg {
             message: r.get(4)?,
             attachment: r.get(5)?,
             sent_at: r.get::<_, Option<i64>>(6)?.unwrap_or(0),
-            link_id: r.get(7)?,
-            last_seen: r.get(8)?,
+            revision: r.get::<_, Option<i64>>(7)?.unwrap_or(0),
+            extra: r.get(8)?,
+            link_id: r.get(9)?,
+            last_seen: r.get(10)?,
         })
     }
 }
@@ -700,6 +712,15 @@ fn feed(json: &str) -> Option<Feed> {
         _ => (SystemKind::Other, None, Vec::new()),
     };
     Some(Feed { kind, actor, names })
+}
+
+/// Original text kept by KakaoTalk in `extra.modifyHistory.initMessage`.
+fn edit_original(extra: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_str(extra).ok()?;
+    v["modifyHistory"]["initMessage"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
 }
 
 struct Content {
@@ -791,6 +812,8 @@ mod tests {
             message: Some("x".into()),
             attachment: attachment.map(str::to_owned),
             sent_at: 0,
+            revision: 0,
+            extra: None,
             link_id: 0,
             last_seen: 0,
         }
@@ -848,6 +871,21 @@ mod tests {
             Some((SystemKind::Other, None, vec![]))
         );
         assert_eq!(f("not json"), None);
+    }
+
+    #[test]
+    fn edit_original_from_extra() {
+        assert_eq!(
+            edit_original(r#"{"modifyHistory":{"initMessage":"before"}}"#),
+            Some("before".into())
+        );
+        assert_eq!(
+            edit_original(r#"{"modifyHistory":{"initMessage":"before","lastMessage":"prev","lastRevision":1}}"#),
+            Some("before".into())
+        );
+        assert_eq!(edit_original(r#"{"modifyHistory":{"initMessage":""}}"#), None);
+        assert_eq!(edit_original(r#"{"byHost":false}"#), None);
+        assert_eq!(edit_original("not json"), None);
     }
 
     #[test]

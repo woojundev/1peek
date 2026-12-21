@@ -32,6 +32,10 @@ export interface Message {
 	/** Feed notice for kind 'system'; null when hidden. */
 	system: System | null;
 	sentAt: number;
+	/** Edited after sending; `text` is the latest revision. */
+	edited: boolean;
+	/** Text before the first edit, when available. */
+	original: string | null;
 	deleted: boolean;
 	unreadByMe: boolean;
 	/** Members (me included) who haven't read it, shown beside the time. null: notices, deleted, rooms without read data. */

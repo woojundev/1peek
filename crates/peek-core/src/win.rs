@@ -393,7 +393,7 @@ CREATE TABLE NTUser (userId INTEGER, linkId INTEGER, friendNickName TEXT, nickNa
   displayName TEXT, profileImageUrl TEXT);
 CREATE TABLE NTOpenLink (linkId INTEGER, userId INTEGER, linkName TEXT, linkImageUrl TEXT);
 CREATE TABLE NTChatMessage (chatId INTEGER, logId INTEGER, authorId INTEGER, type INTEGER,
-  message TEXT, attachment TEXT, sentAt INTEGER, encDeleted INTEGER);
+  message TEXT, attachment TEXT, sentAt INTEGER, encDeleted INTEGER, revision INTEGER, extra TEXT);
 ";
 const INDEXES: &str = "
 CREATE INDEX room_id ON NTChatRoom (chatId);
@@ -613,8 +613,13 @@ fn merge_chats(
         let key = &keys[rel];
         let p = scratch.attach("src", &db, &wal, key)?;
         let r = conn.execute(
-            "INSERT INTO NTChatMessage SELECT ?1, logId, authorId, type, message, attachment,
-               CAST(sendAt AS INTEGER), coalesce(is_encrypt_delete_msg, 0) FROM src.chatLogs",
+            "INSERT INTO NTChatMessage (chatId, logId, authorId, type, message, attachment, sentAt, encDeleted, revision, extra)
+             SELECT ?1, l.logId, l.authorId, l.type, l.message, l.attachment, CAST(l.sendAt AS INTEGER),
+                    coalesce(l.is_encrypt_delete_msg, 0), coalesce(l.revision, 0),
+                    CASE WHEN h.message IS NOT NULL AND h.message <> '' THEN
+                      json_object('modifyHistory', json_object('initMessage', h.message)) END
+             FROM src.chatLogs l
+             LEFT JOIN src.chatlogHistory h ON h.logId = l.logId AND h.revision = 0",
             [chat_id],
         );
         scratch.done("src", &p);

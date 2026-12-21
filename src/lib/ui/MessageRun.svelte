@@ -47,7 +47,7 @@
 				</div>
 			{:else}
 				<!-- prettier-ignore -->
-				<div class={['b', { media: isMedia(m.kind), gone: m.deleted, hl: m.logId === highlight }]} data-log-id={m.logId} role="none" oncontextmenu={(e) => bubbleMenu(e, m)}>{#if m.kind === 'reply' && m.replyTo}<span class="quote">{m.replyTo}</span>{/if}{#if isMedia(m.kind)}{kindLabel(m.kind, m.text, m.fileName, m.deleted)}{:else}{#each linkify(kindLabel(m.kind, m.text, m.fileName, m.deleted)) as p, j (j)}{#if p.href}<a href={p.href} draggable="false" onclick={(e) => openLink(e, p.href!)}>{p.text}</a>{:else}{p.text}{/if}{/each}{/if}</div>
+				<div class={['b', { media: isMedia(m.kind), gone: m.deleted, hl: m.logId === highlight }]} data-log-id={m.logId} role="none" oncontextmenu={(e) => bubbleMenu(e, m)}>{#if m.kind === 'reply' && m.replyTo}<span class="quote">{m.replyTo}</span>{/if}{#if m.edited && m.original !== null}<span class="orig-label">수정 전</span><div class="orig">{#each linkify(m.original) as p, j (j)}{#if p.href}<a href={p.href} draggable="false" onclick={(e) => openLink(e, p.href!)}>{p.text}</a>{:else}{p.text}{/if}{/each}</div><span class="arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v8M2.5 7.2 6 10.7l3.5-3.5" /></svg></span>{/if}{#if isMedia(m.kind)}{kindLabel(m.kind, m.text, m.fileName, m.deleted)}{:else}{#each linkify(kindLabel(m.kind, m.text, m.fileName, m.deleted)) as p, j (j)}{#if p.href}<a href={p.href} draggable="false" onclick={(e) => openLink(e, p.href!)}>{p.text}</a>{:else}{p.text}{/if}{/each}{/if}</div>
 			{/if}
 			<div class="meta">
 				{#if unread(m)}<span class="one">{unread(m)}</span>{/if}
@@ -63,7 +63,12 @@
 				{/if}
 			</div>
 		</div>
-		{#if m.deleted}<div class="cap">삭제된 메시지</div>{/if}
+		{#if m.edited || m.deleted}
+			<div class="cap">
+				{#if m.edited}<span>수정됨</span>{/if}
+				{#if m.deleted}<span>삭제된 메시지</span>{/if}
+			</div>
+		{/if}
 	{/each}
 </div>
 
@@ -157,6 +162,41 @@
 		outline: 2px solid var(--text-3);
 		outline-offset: 2px;
 	}
+	.orig-label {
+		display: block;
+		font-size: 10.5px;
+		line-height: 13px;
+		color: var(--text-3);
+		margin-bottom: 3px;
+	}
+	.orig {
+		font-size: 13px;
+		line-height: 19px;
+		color: var(--text-2);
+	}
+	.out .orig-label {
+		color: inherit;
+		opacity: 0.5;
+	}
+	.out .orig {
+		color: inherit;
+		opacity: 0.55;
+	}
+	.arrow {
+		display: flex;
+		align-items: center;
+		color: var(--text-3);
+		margin: 4px 0;
+	}
+	.out .arrow {
+		color: inherit;
+		opacity: 0.42;
+	}
+	.arrow svg {
+		width: 11px;
+		height: 11px;
+		display: block;
+	}
 	.quote {
 		display: block;
 		margin-bottom: 4px;
@@ -196,12 +236,16 @@
 		font-weight: 700;
 	}
 	.cap {
+		display: flex;
+		align-items: center;
+		gap: 8px;
 		font-size: 11px;
+		line-height: 14px;
 		color: var(--text-3);
 		margin: 4px 0 0 4px;
 	}
 	.out .cap {
-		text-align: right;
+		justify-content: flex-end;
 		margin: 4px 4px 0 0;
 	}
 </style>
