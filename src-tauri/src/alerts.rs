@@ -148,6 +148,8 @@ mod tests {
                 silent: true,
                 system: None,
                 sent_at: 0,
+                edited: false,
+                original: None,
                 deleted: false,
                 unread_by_me: true,
                 unread: None,
