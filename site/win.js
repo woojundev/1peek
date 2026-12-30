@@ -67,3 +67,32 @@ document.querySelectorAll('.dl').forEach((dl) => {
   document.addEventListener('click', (e) => !dl.contains(e.target) && open(false));
   dl.addEventListener('keydown', (e) => e.key === 'Escape' && (open(false), more.focus()));
 });
+
+// Phones: the share sheet passes the link on (KakaoTalk chat with myself, AirDrop). In-app browsers without it copy the link.
+const LINK = 'https://1peek.jundev.me/';
+async function copyLink() {
+  try { await navigator.clipboard.writeText(LINK); return true; } catch {}
+  const t = document.createElement('textarea');
+  t.value = LINK;
+  t.readOnly = true;
+  t.style.cssText = 'position:fixed;top:0;opacity:0';
+  document.body.append(t);
+  t.select();
+  const ok = document.execCommand('copy');
+  t.remove();
+  return ok;
+}
+document.querySelectorAll('[data-send]').forEach((b) => {
+  const label = b.querySelector('span');
+  const text = label.textContent;
+  let timer;
+  b.addEventListener('click', async () => {
+    if (navigator.share) {
+      try { await navigator.share({ url: LINK }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    if (!(await copyLink())) return;
+    label.textContent = '링크 복사됨';
+    clearTimeout(timer);
+    timer = setTimeout(() => (label.textContent = text), 2000);
+  });
+});
